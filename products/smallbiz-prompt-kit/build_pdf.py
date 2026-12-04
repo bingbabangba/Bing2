@@ -3,7 +3,7 @@ import pathlib, subprocess, markdown
 
 HERE = pathlib.Path(__file__).parent
 PARTS = ["01-review-replies.md", "02-instagram-posts.md", "03-naver-place.md",
-         "04-negative-reviews.md", "05-season-calendar.md", "examples/cafe.md", "examples/restaurant.md"]
+         "04-negative-reviews.md", "05-season-calendar.md", "examples/cafe.md", "examples/restaurant.md", "examples/salon.md", "examples/workshop.md"]
 CSS = """
 @page { size: A4; margin: 18mm 16mm; }
 body { font-family: 'NanumGothic','Nanum Gothic','Malgun Gothic',sans-serif; font-size: 11pt; line-height: 1.65; color:#222; }
