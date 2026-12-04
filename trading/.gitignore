@@ -1,0 +1,7 @@
+config.toml
+.env
+token.json
+state.json
+journal.csv
+kill.flag
+__pycache__/

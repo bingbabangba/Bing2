@@ -1,0 +1,33 @@
+# 복사해서 config.toml 로 저장하세요. config.toml 과 .env 는 git에 올라가지 않습니다.
+
+[mode]
+# "dry"  : 주문을 보내지 않고 로그만 남김 (기본)
+# "mock" : 한국투자증권 모의투자 서버로 주문
+# "live" : 실제 계좌로 주문 — 모의투자에서 검증한 뒤에만
+run = "dry"
+
+[risk]
+risk_capital_krw = 0          # 이 봇이 쓸 수 있는 최대 금액. 0이면 매수하지 않음
+max_loss_per_trade_pct = 2.0  # 1회 거래 손실 한도 (위험 자본 대비 %)
+max_daily_loss_pct = 5.0      # 하루 손실 한도 도달 시 그날 신규 매수 중지
+kill_switch_drawdown_pct = 30 # 위험 자본 대비 누적 손실이 이만큼이면 봇 영구 정지(kill.flag 생성)
+max_positions = 3
+
+[strategy]
+# 유동성 높은 ETF만 사용 (개별 종목보다 갭·상폐 위험 낮음)
+universe = ["069500", "229200", "360750"]   # KODEX 200, KODEX 코스닥150, TIGER 미국S&P500
+fast_ma = 20
+slow_ma = 60
+atr_period = 14
+stop_atr_mult = 2.0
+
+[kis]
+account_no = "12345678"   # 계좌번호 앞 8자리 (CANO)
+account_prod = "01"       # 뒤 2자리 (ACNT_PRDT_CD)
+# 주문 TR ID는 증권사가 바꾸는 경우가 있어 설정으로 분리. 실행 전 KIS Developers 문서에서 확인하세요.
+tr_buy_live = "TTTC0012U"
+tr_sell_live = "TTTC0011U"
+tr_buy_mock = "VTTC0012U"
+tr_sell_mock = "VTTC0011U"
+tr_balance_live = "TTTC8434R"
+tr_balance_mock = "VTTC8434R"
