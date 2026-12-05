@@ -16,6 +16,7 @@
 4. `config.example.toml` → `config.toml`, `.env.example` → `.env` 로 복사 후 값 입력
    - `.env`의 키는 **AI 채팅창에 절대 붙여 넣지 마세요**
 5. 점검: `python bot.py --selftest`
+   - 과거 데이터 백테스트: 일봉 CSV(date,open,high,low,close)를 받아 `python backtest.py 069500.csv 229200.csv 360750.csv` — 수수료 반영, 거래당 평균 손익이 +일 때만 다음 단계로
 6. 단계별 진행 (각 단계 전환은 AI가 기록을 검토한 뒤 권고)
    1. `run = "dry"` (모의투자 키로 시세만 조회, 주문 없음): 3일
    2. `run = "mock"` (모의투자 주문): 최소 4주 또는 30회 거래
