@@ -93,6 +93,8 @@ window.L = (() => {
     }
   });
 
+  /* 핵심 결과 카드: [[이름, 값, 'ok'|'bad'|''], ...] */
+  const kpi = items => '<div class="kpis">' + items.filter(Boolean).map(([n, v, t]) => `<div class="kpi${t ? ' kpi-' + t : ''}"><span>${n}</span><b>${v}</b></div>`).join('') + '</div>';
   /* 캔버스: 실제 픽셀 크기로 그림 */
   function canvas(fig, draw) {
     const cv = document.createElement('canvas'); fig.appendChild(cv);
@@ -274,5 +276,5 @@ window.L = (() => {
     });
   }
 
-  return { D2R, R2D, I4, mul, muls, rx, ry, rz, tr, inv, app, col, org, dhM, dhS, sub, add, sc, dot, cross, norm, lerp, clamp, fmt, deg, matHTML, det, rank, T_, P: () => P, canvas, pointer, arrow, text, plot, View3D, loop, reduce, bind, val, setv, slides, keyOf, esc, openSlide, strips };
+  return { kpi, D2R, R2D, I4, mul, muls, rx, ry, rz, tr, inv, app, col, org, dhM, dhS, sub, add, sc, dot, cross, norm, lerp, clamp, fmt, deg, matHTML, det, rank, T_, P: () => P, canvas, pointer, arrow, text, plot, View3D, loop, reduce, bind, val, setv, slides, keyOf, esc, openSlide, strips };
 })();

@@ -86,13 +86,14 @@ function drawRobot(v, rb, Ts, o = {}) {
     let x0 = Math.min(...xs) - 2, x1 = Math.max(...xs) + 2, y0 = Math.min(...ys) - 2, y1 = Math.max(...ys) + 2;
     const sc = Math.min(W / (x1 - x0), H / (y1 - y0)), ox = (W - (x1 - x0) * sc) / 2 - x0 * sc, oy = (H + (y1 - y0) * sc) / 2 + y0 * sc;
     const X = x => ox + x * sc, Y = y => oy - y * sc; view = { X, Y, inv: (px, py) => [(px - ox) / sc, (oy - py) / sc], sc };
-    c.lineWidth = 1; c.strokeStyle = P.line;
+    c.lineWidth = 1; c.strokeStyle = P.line; c.globalAlpha = 0.55;
     for (let g = Math.floor(x0); g <= x1; g++) { c.beginPath(); c.moveTo(X(g), 0); c.lineTo(X(g), H); c.stroke(); }
     for (let g = Math.floor(y0); g <= y1; g++) { c.beginPath(); c.moveTo(0, Y(g)); c.lineTo(W, Y(g)); c.stroke(); }
-    // B 격자
-    c.save(); c.globalAlpha = 0.45; c.strokeStyle = P.acc; c.setLineDash([3, 4]);
+    c.globalAlpha = 1;
+    // B 격자 (옅게, B 원점 주변만)
+    c.save(); c.globalAlpha = 0.22; c.strokeStyle = P.acc; c.lineWidth = 1;
     const ct = Math.cos(k.th), stt = Math.sin(k.th), B = (u, w) => [k.tx + u * ct - w * stt, k.ty + u * stt + w * ct];
-    for (let g = -3; g <= 10; g++) { let a = B(g, -3), b = B(g, 10); c.beginPath(); c.moveTo(X(a[0]), Y(a[1])); c.lineTo(X(b[0]), Y(b[1])); c.stroke(); a = B(-3, g); b = B(10, g); c.beginPath(); c.moveTo(X(a[0]), Y(a[1])); c.lineTo(X(b[0]), Y(b[1])); c.stroke(); }
+    for (let g = -1; g <= 8; g++) { let a = B(g, -1), b = B(g, 8); c.beginPath(); c.moveTo(X(a[0]), Y(a[1])); c.lineTo(X(b[0]), Y(b[1])); c.stroke(); a = B(-1, g); b = B(8, g); c.beginPath(); c.moveTo(X(a[0]), Y(a[1])); c.lineTo(X(b[0]), Y(b[1])); c.stroke(); }
     c.restore();
     const ax = 2.2;
     L.arrow(c, X(0), Y(0), X(ax), Y(0), P.x, 3); L.arrow(c, X(0), Y(0), X(0), Y(ax), P.y, 3);
@@ -123,7 +124,7 @@ function drawRobot(v, rb, Ts, o = {}) {
   function out(k) {
     const c = Math.cos(k.th), s = Math.sin(k.th), Ti = k.Ti, bp = L.app(Ti, k.ap);
     const wrongB = [k.ap[0] - k.tx, k.ap[1] - k.ty];
-    $('fr-out').innerHTML = `<div class="k">ᴬT_B = [Rz(θ) t; 0 1]</div><div class="mats">${matHTML(k.T, 3, (i, j) => j === 3 && i < 3)}</div>
+    $('fr-out').innerHTML = L.kpi([['ᴬp (A에서 본 P)', `(${fmt(k.ap[0], 2)}, ${fmt(k.ap[1], 2)})`], ['역변환 이동 −Rᵀt', `(${fmt(Ti[0][3], 2)}, ${fmt(Ti[1][3], 2)})`, 'ok'], ['회전 θ', fmt(k.th * R2D, 0) + '°']]) + `<div class="k">ᴬT_B = [Rz(θ) t; 0 1]</div><div class="mats">${matHTML(k.T, 3, (i, j) => j === 3 && i < 3)}</div>
 <div class="k">ᴬp = R·ᴮp + t</div>
 x = ${fmt(k.bx, 2)}·cos${fmt(k.th * R2D, 0)}° − ${fmt(k.by, 2)}·sin${fmt(k.th * R2D, 0)}° + ${fmt(k.tx, 2)} = <b>${fmt(k.ap[0], 4)}</b><br>
 y = ${fmt(k.bx, 2)}·sin${fmt(k.th * R2D, 0)}° + ${fmt(k.by, 2)}·cos${fmt(k.th * R2D, 0)}° + ${fmt(k.ty, 2)} = <b>${fmt(k.ap[1], 4)}</b>
@@ -249,7 +250,7 @@ ${mod ? `<div class="k">이동열 [a, −d·sinα, d·cosα] = [${fmt(a, 3)}, ${
 /* ---------- 4. 체인 3D ---------- */
 {
   const fig = $('ch-fig'), st = L.canvas(fig, draw); let rb = ROB.puma, q = rb.q0.slice(), dance = false, tt = 0;
-  const v = new L.View3D(st, { size: rb.size, center: rb.center });
+  const v = new L.View3D(st, { size: rb.size * 0.8, center: rb.center });
   const sel = $('ch-rb'); sel.innerHTML = Object.entries(ROB).map(([k, r]) => `<option value="${k}">${r.name}</option>`).join(''); sel.value = 'puma';
   function build() {
     $('ch-q').innerHTML = rb.rows.map((r, i) => r.t === 'F' ? '' : r.t === 'R'
@@ -269,14 +270,14 @@ ${mod ? `<div class="k">이동열 [a, −d·sinα, d·cosα] = [${fmt(a, 3)}, ${
     const E = Ts[Ts.length - 1], pe = L.org(E), n = J[0].length;
     $('ch-tab').innerHTML = `<table class="t"><thead><tr><th>i</th><th>α_(i−1)</th><th>a_(i−1)</th><th>d_i</th><th>θ_i</th></tr></thead><tbody>${rb.rows.map((r, i) => `<tr><td>${r.t === 'F' ? 'EE' : i + 1}</td><td class="n">${r.al}°</td><td class="n">${r.a}</td><td class="n" style="${r.t === 'P' ? 'background:var(--hi)' : ''}">${r.t === 'P' ? fmt(q[i], 2) : r.d}</td><td class="n" style="${r.t === 'R' ? 'background:var(--hi)' : ''}">${r.t === 'R' ? fmt(q[i], 0) + '°' : (r.th || 0) + '°'}</td></tr>`).join('')}</tbody></table>`;
     const rk = L.rank(J), JtJ = L.mul(L.T_(J), J), w = Math.sqrt(Math.max(0, L.det(JtJ)));
-    $('ch-T').innerHTML = `<div class="k">⁰T_E = A₁A₂⋯${rb.rows.some(r => r.t === 'F') ? 'A_EE' : 'A_n'}</div><div class="mats">${matHTML(E, 3, (i, j) => j === 3 && i < 3)}</div>
+    $('ch-T').innerHTML = L.kpi([['끝단 위치 p', `(${fmt(pe[0], 2)}, ${fmt(pe[1], 2)}, ${fmt(pe[2], 2)})`], ['rank J', `${rk} / ${n}`, rk < Math.min(6, n) ? 'bad' : 'ok'], ['조작성 w', fmt(w, 3), w < 1e-3 ? 'bad' : '']]) + `<div class="k">⁰T_E = A₁A₂⋯${rb.rows.some(r => r.t === 'F') ? 'A_EE' : 'A_n'}</div><div class="mats">${matHTML(E, 3, (i, j) => j === 3 && i < 3)}</div>
 끝단 위치 p = (<b>${fmt(pe[0], 3)}</b>, <b>${fmt(pe[1], 3)}</b>, <b>${fmt(pe[2], 3)}</b>)<br><span class="k">왼쪽 위 3×3 = 방향, 4열 = 위치, 마지막 행 [0 0 0 1]</span>`;
     const rows = ['v_x', 'v_y', 'v_z', 'ω_x', 'ω_y', 'ω_z'];
     $('ch-J').innerHTML = `<div class="k">기하 자코비안 J (6×${n}) · 위 3행 선속도, 아래 3행 각속도</div><div class="mats"><table class="mat"><tbody>${J.map((r, i) => `<tr><td style="color:var(--mut)">${rows[i]}</td>${r.map(x => `<td>${fmt(x, 3)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
 rank J = <b>${rk}</b> / 관절 수 ${n} ${rk < Math.min(6, n) ? '<span class="bad">→ 특이 자세: 어떤 방향으로는 순간속도를 낼 수 없음</span>' : ''}<br>
 조작성 w = √det(JᵀJ) = <b>${fmt(w, 4)}</b> ${n < 6 ? `<span class="k">(열이 ${n}개라 6D 속도를 모두 만들 수 없음, 열공간 차원 ≤ ${n})</span>` : ''}`;
   }
-  sel.addEventListener('change', () => { rb = ROB[sel.value]; q = rb.q0.slice(); v.size = rb.size; v.center = rb.center; build(); st.redraw(); });
+  sel.addEventListener('change', () => { rb = ROB[sel.value]; q = rb.q0.slice(); v.size = rb.size * 0.8; v.center = rb.center; build(); st.redraw(); });
   $('ch-fr').addEventListener('change', () => st.redraw()); $('ch-jc').addEventListener('change', () => st.redraw());
   $('ch-zero').addEventListener('click', () => { q = rb.rows.map((r, i) => r.t === 'P' ? (r.lo + r.hi) / 2 : 0); build(); st.redraw(); });
   $('ch-dance').addEventListener('click', e => { dance = !dance; e.target.classList.toggle('on', dance); });
@@ -365,12 +366,12 @@ rank J = <b>${rk}</b> / 관절 수 ${n} ${rk < Math.min(6, n) ? '<span class="ba
       let h = `<div class="k">역기구학 (목표 x=${fmt(S.tx, 3)}, y=${fmt(S.ty, 3)}${N === 3 ? `, φ=${fmt(s.phi * R2D, 0)}°` : ''})</div>`;
       if (N === 3) h += `손목점 x_w = x − L₃cosφ = <b>${fmt(s.xw, 3)}</b>, y_w = <b>${fmt(s.yw, 3)}</b><br>`;
       h += `c₂ = (${fmt(s.xw, 3)}² + ${fmt(s.yw, 3)}² − ${fmt(L1, 2)}² − ${fmt(L2, 2)}²) / (2·${fmt(L1, 2)}·${fmt(L2, 2)}) = <b>${fmt(s.c2, 4)}</b><br>`;
-      if (!s.ok) return $('pl-ik').innerHTML = h + `<span class="bad">|c₂| = ${fmt(Math.abs(s.c2), 3)} &gt; 1 → 실수해 없음 (작업공간 밖). 팔을 목표 방향으로 ${s.c2 > 1 ? '완전히 편' : '접은'} 자세를 표시함</span>`;
+      if (!s.ok) return $('pl-ik').innerHTML = L.kpi([['c₂', fmt(s.c2, 3), 'bad'], ['해', '없음 (작업공간 밖)', 'bad']]) + h + `<span class="bad">|c₂| = ${fmt(Math.abs(s.c2), 3)} &gt; 1 → 실수해 없음 (작업공간 밖). 팔을 목표 방향으로 ${s.c2 > 1 ? '완전히 편' : '접은'} 자세를 표시함</span>`;
       h += `s₂ = ${S.br > 0 ? '+' : '−'}√(1−c₂²) = <b>${fmt(s.s2, 4)}</b> <span class="k">(분기 ${S.br > 0 ? '+' : '−'})</span><br>θ₂ = atan2(s₂, c₂) = <b>${deg(s.t2)}</b><br>k₁ = L₁ + L₂c₂ = ${fmt(s.k1, 4)}, k₂ = L₂s₂ = ${fmt(s.k2, 4)}<br>θ₁ = atan2(y,x) − atan2(k₂,k₁) = ${deg(s.b1)} − ${deg(s.b2)} = <b>${deg(s.t1)}</b><br>`;
       if (N === 3) h += `θ₃ = φ − θ₁ − θ₂ = <b>${deg(s.t3)}</b><br>`;
       const o = solve(-S.br); h += `<span class="k">다른 해: (θ₁, θ₂${N === 3 ? ', θ₃' : ''}) = (${deg(o.t1)}, ${deg(o.t2)}${N === 3 ? ', ' + deg(o.t3) : ''})</span><br>`;
       h += `FK 검산: (${fmt(pe[0], 3)}, ${fmt(pe[1], 3)}) <span class="ok">✓</span>`;
-      $('pl-ik').innerHTML = h;
+      $('pl-ik').innerHTML = L.kpi([['θ₁', deg(s.t1)], ['θ₂', deg(s.t2)], N === 3 && ['θ₃', deg(s.t3)], ['c₂', fmt(s.c2, 3)]]) + h;
     } else {
       const c = a => fmt(Math.cos(a), 3), sn = a => fmt(Math.sin(a), 3);
       $('pl-ik').innerHTML = `<div class="k">정기구학 (관절 → 끝단)</div>x = L₁c₁ + L₂c₁₂${N === 3 ? ' + L₃c₁₂₃' : ''} = ${fmt(L1, 2)}·${c(t[0])} + ${fmt(L2, 2)}·${c(t[0] + t[1])}${N === 3 ? ` + ${fmt(L3, 2)}·${c(t[0] + t[1] + t[2])}` : ''} = <b>${fmt(pe[0], 4)}</b><br>y = L₁s₁ + L₂s₁₂${N === 3 ? ' + L₃s₁₂₃' : ''} = ${fmt(L1, 2)}·${sn(t[0])} + ${fmt(L2, 2)}·${sn(t[0] + t[1])}${N === 3 ? ` + ${fmt(L3, 2)}·${sn(t[0] + t[1] + t[2])}` : ''} = <b>${fmt(pe[1], 4)}</b><br>${N === 3 ? `φ = θ₁+θ₂+θ₃ = <b>${deg(wrap(t[0] + t[1] + t[2]))}</b><br>` : ''}<span class="k">그림을 누르면 역기구학 모드로 바뀝니다</span>`;
@@ -380,7 +381,7 @@ rank J = <b>${rk}</b> / 관절 수 ${n} ${rk < Math.min(6, n) ? '<span class="ba
     const N = n(), M = N === 3 ? [...Jv, [1, 1, 1]] : Jv, dJ = L1L2s2(t);
     const tau = Jv[0].map((_, i) => Jv[0][i] * F[0] + Jv[1][i] * F[1]);
     const near = Math.abs(Math.sin(t[1])) < 0.06;
-    $('pl-j').innerHTML = `<div class="k">J = ∂(x, y${N === 3 ? ', φ' : ''}) / ∂θ  (${M.length}×${N})</div><div class="mats">${matHTML(M, 3, (i) => i === 2)}<span>·</span>${matHTML(qd.map(v => [v]), 2)}<span>=</span>${matHTML([...xd.map(v => [v]), ...(N === 3 ? [[qd.reduce((a, b) => a + b, 0)]] : [])], 3)}</div>
+    $('pl-j').innerHTML = L.kpi([['det J', fmt(dJ, 3), near ? 'bad' : ''], ['끝단 속도 |ẋ|', fmt(Math.hypot(...xd), 3) + ' m/s'], ['상태', near ? '특이점 근처' : '정상', near ? 'bad' : 'ok']]) + `<div class="k">J = ∂(x, y${N === 3 ? ', φ' : ''}) / ∂θ  (${M.length}×${N})</div><div class="mats">${matHTML(M, 3, (i) => i === 2)}<span>·</span>${matHTML(qd.map(v => [v]), 2)}<span>=</span>${matHTML([...xd.map(v => [v]), ...(N === 3 ? [[qd.reduce((a, b) => a + b, 0)]] : [])], 3)}</div>
 det J = L₁L₂ sinθ₂ = <b>${fmt(dJ, 4)}</b> ${near ? '<span class="bad">→ 특이점 근처: 타원이 선으로 납작해짐</span>' : ''}<br>
 |ẋ| = ${fmt(Math.hypot(...xd), 3)} m/s · 타원 반축 σ = ${fmt(Math.sqrt(lam[0]), 3)}, ${fmt(Math.sqrt(lam[1]), 3)}`;
     const mx = Math.max(1, ...tau.map(Math.abs));

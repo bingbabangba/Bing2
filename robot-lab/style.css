@@ -134,3 +134,18 @@ nav.toc .scroll{align-items:center}
 :root.hc .fig{border-width:2px}
 .tools button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 @media(max-width:600px){.tools{gap:2px;padding:0 8px 0 6px}.tools button{min-height:32px;padding:2px 7px;font-size:13px}}
+/* 핵심 결과 카드 */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.5em,1fr));gap:8px;margin:0 0 12px;font-family:Geist,"Noto Sans KR",sans-serif}
+.kpi{display:grid;gap:2px;align-content:start;padding:8px 10px;border-radius:10px;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--ink)}
+.lab:nth-of-type(odd) .kpi{background:var(--bg)}
+.kpi span{font-size:calc(13px*var(--k));color:var(--mut);font-weight:600;line-height:1.3}
+.kpi b{font-family:"Geist Mono",monospace;font-size:calc(17px*var(--k));font-weight:700;color:var(--ink)!important;line-height:1.3;overflow-wrap:anywhere}
+.kpi-ok{border-left-color:var(--ok)}.kpi-ok b{color:var(--ok)!important}
+.kpi-bad{border-left-color:var(--bad)}.kpi-bad b{color:var(--bad)!important}
+/* 판독창: 계산 단계 구획 */
+.read>div.k{margin-top:12px;padding-top:8px;border-top:1px dashed var(--line);font-family:Geist,"Noto Sans KR",sans-serif;font-weight:700;font-size:calc(13.5px*var(--k));color:var(--mut);letter-spacing:.01em}
+.read>.kpis+div.k{margin-top:0;padding-top:0;border-top:0}
+.read>div.k:first-child{margin-top:0;padding-top:0;border-top:0}
+.read .ok,.read .bad{display:inline-block;margin-top:2px;padding:1px 8px;border-radius:6px;font-family:Geist,"Noto Sans KR",sans-serif;font-weight:600}
+.read .ok{background:color-mix(in srgb,var(--ok) 13%,transparent)}
+.read .bad{background:color-mix(in srgb,var(--bad) 13%,transparent)}

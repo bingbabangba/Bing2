@@ -56,7 +56,7 @@ const randn = () => { let u = rnd() || 1e-9, v = rnd(); return Math.sqrt(-2 * Ma
   }
   function out() {
     const f = (x, u) => isFinite(x) ? fmt(x, 2) + u : '—';
-    $('pid-m').innerHTML = `<div class="k">응답 지표 (목표 ${fmt(R.tgd, 0)}°, t = 0.2 s 계단)</div>
+    $('pid-m').innerHTML = L.kpi([['오버슈트', fmt(R.os, 1) + ' %', R.os > 20 ? 'bad' : ''], ['정착시간', f(R.settle, ' s'), isFinite(R.settle) ? '' : 'bad'], ['정상상태 오차', fmt(R.ss, 2) + '°', Math.abs(R.ss) > 0.5 ? 'bad' : 'ok']]) + `<div class="k">응답 지표 (목표 ${fmt(R.tgd, 0)}°, t = 0.2 s 계단)</div>
 상승시간 10→90% = <b>${f(R.rise, ' s')}</b><br>오버슈트 = <b>${fmt(R.os, 1)} %</b><br>정착시간 ±2% = <b>${f(R.settle, ' s')}</b>${isFinite(R.settle) ? '' : ' <span class="k">(4 s 안에 안 들어옴)</span>'}<br>정상상태 오차 = <b>${fmt(R.ss, 2)}°</b>
 ${R.Ki === 0 && R.mgl > 0 ? `<br><span class="bad">P(D)만 쓰면 중력 토크를 버티려고 오차가 남습니다. 이론값 ≈ mgl·sin q / K_p = ${fmt(0.5 * Math.sin(R.tgd * D2R) / Math.max(R.Kp, 1e-6) * R2D, 1)}°</span>` : ''}
 ${R.Ki > 0 ? '<br><span class="ok">I항이 누적 오차를 적분해서 중력 토크를 상쇄합니다 → 정상상태 오차 ≈ 0</span>' : ''}
@@ -172,7 +172,7 @@ ${R.Ki > 0 ? '<br><span class="ok">I항이 누적 오차를 적분해서 중력 
     const m = Math.max(0.15, K.peak * 1.3);
     L.plot(c, { x: 50, y: 22 + h + 10, w: W - 66, h: h - 20 }, { xr: [0, 8], yr: [-m, m], ylab: '오차 e(t) (rad)', xlab: 't (s)', series: [{ xs: K.t, ys: K.e, color: P.z, w: 2 }], hlines: [{ y: K.peak, color: P.bad, label: `peak ${fmt(K.peak, 3)}` }, { y: K.rms, color: P.ok, label: `RMS ${fmt(K.rms, 3)}` }] });
   }
-  const updT = () => { K = simT(); $('tk-out').innerHTML = `Peak = max|e| = <b>${fmt(K.peak, 3)} rad</b><br>RMS = √(Σe²/N) = <b>${fmt(K.rms, 3)} rad</b><br><span class="k">RMS/Peak = ${fmt(K.rms / K.peak, 3)} (사인파면 약 0.707)</span>`; ts2.redraw(); };
+  const updT = () => { K = simT(); $('tk-out').innerHTML = L.kpi([['Peak', fmt(K.peak, 3) + ' rad'], ['RMS', fmt(K.rms, 3) + ' rad']]) + `Peak = max|e| = <b>${fmt(K.peak, 3)} rad</b><br>RMS = √(Σe²/N) = <b>${fmt(K.rms, 3)} rad</b><br><span class="k">RMS/Peak = ${fmt(K.rms / K.peak, 3)} (사인파면 약 0.707)</span>`; ts2.redraw(); };
   L.bind(['tk-tau'], updT); $('tk-ff').addEventListener('change', updT); updT();
 }
 
@@ -209,7 +209,7 @@ ${R.Ki > 0 ? '<br><span class="ok">I항이 누적 오차를 적분해서 중력 
     const p = L.plot(c, { x: 54, y: top, w: W - 70, h: H - top - 30 }, { xr: [0, 3], yr: [Math.min(0, ...S.xs), m], ylab: 'Δx (mm)', xlab: 't (s)', series: [{ xs: S.t, ys: S.xs, color: P.acc, w: 2.4 }], hlines: [{ y: S.ss, color: P.ok, label: `F/K = ${fmt(S.ss, 1)} mm` }] });
     c.fillStyle = P.ink; c.beginPath(); c.arc(p.X(S.t[i]), p.Y(x), 5, 0, 7); c.fill();
   }
-  const upd = () => { S = sim(); cur = 0; $('im-out').innerHTML = `정상변위 Δx = F/K = ${fmt(S.F, 1)} / ${fmt(S.K, 0)} = <b>${fmt(S.ss / 1000, 4)} m (${fmt(S.ss, 1)} mm)</b><br>최대 변위 = ${fmt(S.mx, 1)} mm · 오버슈트 ${fmt(Math.max(0, (S.mx - S.ss) / S.ss * 100), 1)} %<br>보충: ζ = D/(2√(MK)) = <b>${fmt(S.z, 2)}</b> ${S.z < 1 ? '(감쇠 부족 → 진동)' : S.z > 1.02 ? '(과감쇠 → 느림)' : '(임계감쇠)'} · ω_n = √(K/M) = ${fmt(S.wn, 2)} rad/s<br>정착시간 ±2% ≈ ${isFinite(S.settle) ? fmt(S.settle, 2) + ' s' : '—'}<br><span class="k">D를 바꿔도 F/K는 그대로입니다</span>`; st.redraw(); };
+  const upd = () => { S = sim(); cur = 0; $('im-out').innerHTML = L.kpi([['정상변위 Δx = F/K', fmt(S.ss, 1) + ' mm'], ['감쇠비 ζ', fmt(S.z, 2), S.z < 1 ? 'bad' : 'ok']]) + `정상변위 Δx = F/K = ${fmt(S.F, 1)} / ${fmt(S.K, 0)} = <b>${fmt(S.ss / 1000, 4)} m (${fmt(S.ss, 1)} mm)</b><br>최대 변위 = ${fmt(S.mx, 1)} mm · 오버슈트 ${fmt(Math.max(0, (S.mx - S.ss) / S.ss * 100), 1)} %<br>보충: ζ = D/(2√(MK)) = <b>${fmt(S.z, 2)}</b> ${S.z < 1 ? '(감쇠 부족 → 진동)' : S.z > 1.02 ? '(과감쇠 → 느림)' : '(임계감쇠)'} · ω_n = √(K/M) = ${fmt(S.wn, 2)} rad/s<br>정착시간 ±2% ≈ ${isFinite(S.settle) ? fmt(S.settle, 2) + ' s' : '—'}<br><span class="k">D를 바꿔도 F/K는 그대로입니다</span>`; st.redraw(); };
   L.bind(['im-M', 'im-D', 'im-K', 'im-F'], upd);
   const PR = { lec: [1, 12, 100, 5], soft: [1, 6, 30, 5], under: [1, 2, 100, 5] };
   document.querySelectorAll('[data-im]').forEach(b => b.addEventListener('click', () => { const p = PR[b.dataset.im];['im-M', 'im-D', 'im-K', 'im-F'].forEach((id, i) => L.setv(id, p[i])); upd(); }));
@@ -253,7 +253,7 @@ ${R.Ki > 0 ? '<br><span class="ok">I항이 누적 오차를 적분해서 중력 
     };
     robot(odo, true); robot(tru, false);
     const err = Math.hypot(tru.x - odo.x, tru.y - odo.y);
-    $('dd-out').innerHTML = `v = r(ω_R+ω_L)/2 = ${fmt(r, 3)}·(${fmt(wr, 1)}+${fmt(wl, 1)})/2 = <b>${fmt(v, 3)} m/s</b><br>ω = r(ω_R−ω_L)/b = ${fmt(r, 3)}·(${fmt(wr - wl, 1)})/${fmt(b, 2)} = <b>${fmt(w, 3)} rad/s</b> ${w > 1e-3 ? '(좌회전)' : w < -1e-3 ? '(우회전)' : ''}<br>회전반경 R = v/ω = <b>${Math.abs(w) < 1e-3 ? '∞ (직진)' : fmt(v / w, 3) + ' m'}</b>${Math.abs(v) < 1e-3 && Math.abs(w) > 1e-3 ? ' → 제자리 회전' : ''}<br>오도메트리 오차 = <b>${fmt(err * 100, 1)} cm</b> <span class="k">(시간이 갈수록 누적)</span>`;
+    $('dd-out').innerHTML = L.kpi([['v', fmt(v, 2) + ' m/s'], ['ω', fmt(w, 2) + ' rad/s'], ['오도메트리 오차', fmt(err * 100, 1) + ' cm', err > 0.05 ? 'bad' : '']]) + `v = r(ω_R+ω_L)/2 = ${fmt(r, 3)}·(${fmt(wr, 1)}+${fmt(wl, 1)})/2 = <b>${fmt(v, 3)} m/s</b><br>ω = r(ω_R−ω_L)/b = ${fmt(r, 3)}·(${fmt(wr - wl, 1)})/${fmt(b, 2)} = <b>${fmt(w, 3)} rad/s</b> ${w > 1e-3 ? '(좌회전)' : w < -1e-3 ? '(우회전)' : ''}<br>회전반경 R = v/ω = <b>${Math.abs(w) < 1e-3 ? '∞ (직진)' : fmt(v / w, 3) + ' m'}</b>${Math.abs(v) < 1e-3 && Math.abs(w) > 1e-3 ? ' → 제자리 회전' : ''}<br>오도메트리 오차 = <b>${fmt(err * 100, 1)} cm</b> <span class="k">(시간이 갈수록 누적)</span>`;
   }
   L.bind(['dd-wr', 'dd-wl', 'dd-r', 'dd-b', 'dd-slip'], () => st.redraw());
   const PR = { st: [6, 6], spin: [5, -5], circ: [8, 5] };
@@ -362,7 +362,7 @@ ${R.Ki > 0 ? '<br><span class="ok">I항이 누적 오차를 적분해서 중력 
     c.strokeStyle = P.acc; c.lineWidth = 2; c.beginPath(); c.moveTo(gx + u0 * gw, gy); c.lineTo(gx + u0 * gw, gy + 4 * rh); c.stroke();
     L.text(c, '검정 = 지지(stance), 빈칸 = 스윙 · 한 주기', gx + gw, gy - 4, P.mut, { align: 'right', size: 12 });
     const sup = stance.length;
-    $('lg-out').innerHTML = `<div class="k">${$('lg-gait').value === 'crawl' ? 'Crawl: 한 번에 한 발만 들기 (정적 보행)' : 'Trot: 대각선 쌍 LF–RH, RF–LH 교대 (동적 보행)'}</div>지지 발 ${sup}개: <b>${S.fs.filter(f => !f.swing).map(f => f.n).join(', ')}</b> → 지지영역 = ${sup >= 4 ? '사각형' : sup === 3 ? '삼각형' : sup === 2 ? '<b>선분</b>' : '—'}<br>정적 안정 여유 = <b>${fmt(margin * 100, 1)} cm</b> ${margin > 0.005 ? '<span class="ok">CoM 투영이 지지영역 안 → 정적 안정</span>' : '<span class="bad">여유 ≤ 0 → 정적으로는 불안정, 속도·접촉력으로 동적 균형</span>'}`;
+    $('lg-out').innerHTML = L.kpi([['지지 발', sup + '개'], ['안정 여유', fmt(margin * 100, 1) + ' cm', margin > 0.005 ? 'ok' : 'bad']]) + `<div class="k">${$('lg-gait').value === 'crawl' ? 'Crawl: 한 번에 한 발만 들기 (정적 보행)' : 'Trot: 대각선 쌍 LF–RH, RF–LH 교대 (동적 보행)'}</div>지지 발 ${sup}개: <b>${S.fs.filter(f => !f.swing).map(f => f.n).join(', ')}</b> → 지지영역 = ${sup >= 4 ? '사각형' : sup === 3 ? '삼각형' : sup === 2 ? '<b>선분</b>' : '—'}<br>정적 안정 여유 = <b>${fmt(margin * 100, 1)} cm</b> ${margin > 0.005 ? '<span class="ok">CoM 투영이 지지영역 안 → 정적 안정</span>' : '<span class="bad">여유 ≤ 0 → 정적으로는 불안정, 속도·접촉력으로 동적 균형</span>'}`;
   }
   $('lg-gait').addEventListener('change', () => { t = 0; st.redraw(); });
   $('lg-play').addEventListener('click', e => { run = !run; e.target.textContent = run ? '⏸ 멈춤' : '▶ 재생'; });
@@ -384,7 +384,7 @@ ${R.Ki > 0 ? '<br><span class="ok">I항이 누적 오차를 적분해서 중력 
     const ok = zmp >= -0.1 && zmp <= 0.15, zx = L.clamp(X(zmp), 8, W - 8);
     c.fillStyle = ok ? P.acc : P.bad; c.beginPath(); c.moveTo(zx, gy - 2); c.lineTo(zx - 9, gy + 14); c.lineTo(zx + 9, gy + 14); c.closePath(); c.fill();
     L.text(c, 'ZMP', zx, gy - 16, ok ? P.acc : P.bad, { align: 'center', w: 700 });
-    $('zm-out').innerHTML = `<div class="k">보충 모델 (cart–table): x_ZMP = x_CoM − (z_c / g)·ẍ</div>x_ZMP = ${fmt(xc, 3)} − (${fmt(h, 2)} / 9.81)·${fmt(a, 2)} = <b>${fmt(zmp, 3)} m</b><br>CoM 투영 = ${fmt(xc, 3)} m · 둘의 차이 = <b>${fmt(xc - zmp, 3)} m</b> ${Math.abs(a) < 0.05 ? '<span class="ok">(정적이면 같음)</span>' : '<span class="k">(가속하면 달라짐)</span>'}<br>${ok ? '<span class="ok">ZMP가 발 안 [−0.10, 0.15] → 발이 뒤집히지 않음</span>' : '<span class="bad">ZMP가 발 밖 → 발끝·뒤꿈치 기준으로 넘어짐</span>'}`;
+    $('zm-out').innerHTML = L.kpi([['x_ZMP', fmt(zmp, 3) + ' m', ok ? 'ok' : 'bad'], ['CoM−ZMP', fmt(xc - zmp, 3) + ' m'], ['발', ok ? '안 넘어짐' : '넘어짐', ok ? 'ok' : 'bad']]) + `<div class="k">보충 모델 (cart–table): x_ZMP = x_CoM − (z_c / g)·ẍ</div>x_ZMP = ${fmt(xc, 3)} − (${fmt(h, 2)} / 9.81)·${fmt(a, 2)} = <b>${fmt(zmp, 3)} m</b><br>CoM 투영 = ${fmt(xc, 3)} m · 둘의 차이 = <b>${fmt(xc - zmp, 3)} m</b> ${Math.abs(a) < 0.05 ? '<span class="ok">(정적이면 같음)</span>' : '<span class="k">(가속하면 달라짐)</span>'}<br>${ok ? '<span class="ok">ZMP가 발 안 [−0.10, 0.15] → 발이 뒤집히지 않음</span>' : '<span class="bad">ZMP가 발 밖 → 발끝·뒤꿈치 기준으로 넘어짐</span>'}`;
   }
   L.bind(['zm-acc', 'zm-h', 'zm-x'], () => zs.redraw());
 }
