@@ -109,7 +109,7 @@ function drawRobot(v, rb, Ts, o = {}) {
     c.setLineDash([6, 4]); L.arrow(c, X(k.tx), Y(k.ty), X(k.ap[0]), Y(k.ap[1]), P.acc, 2); c.setLineDash([]);
     L.arrow(c, X(0), Y(0), X(k.ap[0]), Y(k.ap[1]), P.ink, 2.5);
     c.fillStyle = P.ink; c.beginPath(); c.arc(X(k.ap[0]), Y(k.ap[1]), 7, 0, 7); c.fill();
-    L.text(c, `P  ᴬp=(${fmt(k.ap[0], 2)}, ${fmt(k.ap[1], 2)})`, X(k.ap[0]) + 12, Y(k.ap[1]) - 12, P.ink, { w: 700 });
+    { const s = `P  ᴬp=(${fmt(k.ap[0], 2)}, ${fmt(k.ap[1], 2)})`, px = X(k.ap[0]); c.font = `700 ${(13 * 1.15 * (+getComputedStyle(document.documentElement).getPropertyValue('--k') || 1)).toFixed(1)}px Geist,sans-serif`; const right = px + 12 + c.measureText(s).width > st.W - 6; L.text(c, s, right ? px - 12 : px + 12, Y(k.ap[1]) - 12, P.ink, { w: 700, align: right ? 'right' : 'left' }); }
     if ($('fr-wrong').checked) {
       const w = [k.ap[0] - k.tx, k.ap[1] - k.ty]; const wb = L.app(L.rz(-k.th), [w[0], w[1], 0]);
       const bad = [k.ap[0] - k.tx, k.ap[1] - k.ty]; // ᴮp를 R 없이 −t만 적용한 값

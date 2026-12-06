@@ -71,6 +71,28 @@ window.L = (() => {
   new MutationObserver(themeChanged).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', themeChanged);
 
+  /* 글자 크기 배율(캔버스 + CSS --k) 과 고대비 */
+  let K = 1;
+  try { K = +localStorage.getItem('rl-k') || 1; if (localStorage.getItem('rl-hc') === '1') document.documentElement.classList.add('hc'); } catch (e) {}
+  const FS = () => 1.15 * K;
+  function setK(k) {
+    K = clamp(Math.round(k * 100) / 100, 0.85, 1.5);
+    document.documentElement.style.setProperty('--k', K);
+    try { localStorage.setItem('rl-k', K); } catch (e) {}
+    themeChanged();
+  }
+  document.documentElement.style.setProperty('--k', K);
+  addEventListener('DOMContentLoaded', () => {
+    const up = document.getElementById('fs-up'), dn = document.getElementById('fs-dn'), hc = document.getElementById('hc');
+    if (up) up.onclick = () => setK(K + 0.1);
+    if (dn) dn.onclick = () => setK(K - 0.1);
+    if (hc) {
+      const sync = () => hc.setAttribute('aria-pressed', document.documentElement.classList.contains('hc'));
+      sync();
+      hc.onclick = () => { const on = document.documentElement.classList.toggle('hc'); try { localStorage.setItem('rl-hc', on ? '1' : '0'); } catch (e) {} sync(); themeChanged(); };
+    }
+  });
+
   /* 캔버스: 실제 픽셀 크기로 그림 */
   function canvas(fig, draw) {
     const cv = document.createElement('canvas'); fig.appendChild(cv);
@@ -105,9 +127,10 @@ window.L = (() => {
     ctx.beginPath(); ctx.moveTo(x2, y2); ctx.lineTo(x2 - ux * h - uy * h * 0.45, y2 - uy * h + ux * h * 0.45); ctx.lineTo(x2 - ux * h + uy * h * 0.45, y2 - uy * h - ux * h * 0.45); ctx.closePath(); ctx.fill();
   }
   function text(ctx, s, x, y, color, opt = {}) {
-    ctx.font = `${opt.w || 500} ${opt.size || 13}px ${opt.mono ? '"Geist Mono",ui-monospace,monospace' : 'Geist,"Noto Sans KR",sans-serif'}`;
+    const fs = (opt.size || 13) * FS();
+    ctx.font = `${opt.w || 600} ${fs.toFixed(1)}px ${opt.mono ? '"Geist Mono",ui-monospace,monospace' : 'Geist,"Noto Sans KR",sans-serif'}`;
     ctx.textAlign = opt.align || 'left'; ctx.textBaseline = opt.base || 'middle';
-    if (opt.halo !== false) { ctx.lineWidth = 4; ctx.strokeStyle = P.bg; ctx.lineJoin = 'round'; ctx.strokeText(s, x, y); }
+    if (opt.halo !== false) { ctx.lineWidth = 5; ctx.strokeStyle = P.bg; ctx.lineJoin = 'round'; ctx.strokeText(s, x, y); }
     ctx.fillStyle = color; ctx.fillText(s, x, y);
   }
   function niceTicks(a, b, n = 5) {
@@ -124,7 +147,9 @@ window.L = (() => {
     ctx.strokeStyle = P.line; ctx.lineWidth = 1;
     const xt = niceTicks(xr[0], xr[1], box.w < 300 ? 3 : 6), yt = niceTicks(yr[0], yr[1], box.h < 120 ? 3 : 4);
     for (const v of yt) { ctx.beginPath(); ctx.moveTo(box.x, Y(v)); ctx.lineTo(box.x + box.w, Y(v)); ctx.stroke(); text(ctx, String(+v.toFixed(3)), box.x - 6, Y(v), P.mut, { align: 'right', size: 12, halo: false }); }
-    for (const v of xt) text(ctx, String(+v.toFixed(3)), X(v), box.y + box.h + 12, P.mut, { align: 'center', size: 12, halo: false });
+    ctx.font = `600 ${(12 * FS()).toFixed(1)}px Geist,sans-serif`;
+    const xlw = o.xlab ? ctx.measureText(o.xlab).width + 10 : 0;
+    for (const v of xt) { const tw = ctx.measureText(String(+v.toFixed(3))).width / 2; if (X(v) + tw > box.x + box.w - xlw) continue; text(ctx, String(+v.toFixed(3)), X(v), box.y + box.h + 12, P.mut, { align: 'center', size: 12, halo: false }); }
     ctx.strokeStyle = P.mut; ctx.beginPath(); ctx.moveTo(box.x, box.y); ctx.lineTo(box.x, box.y + box.h); ctx.lineTo(box.x + box.w, box.y + box.h); ctx.stroke();
     if (yr[0] < 0 && yr[1] > 0) { ctx.strokeStyle = P.mut; ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(box.x, Y(0)); ctx.lineTo(box.x + box.w, Y(0)); ctx.stroke(); ctx.setLineDash([]); }
     if (o.ylab) text(ctx, o.ylab, box.x + 4, box.y - 9, P.mut, { size: 12, halo: false });
@@ -135,7 +160,7 @@ window.L = (() => {
         ctx.fillStyle = s.fill; ctx.beginPath(); ctx.moveTo(X(s.xs[0]), Y(0));
         s.xs.forEach((x, i) => ctx.lineTo(X(x), Y(s.ys[i]))); ctx.lineTo(X(s.xs[s.xs.length - 1]), Y(0)); ctx.fill();
       }
-      ctx.strokeStyle = s.color; ctx.lineWidth = s.w || 2; ctx.setLineDash(s.dash || []); ctx.beginPath();
+      ctx.strokeStyle = s.color; ctx.lineWidth = (s.w || 2) * 1.3; ctx.setLineDash(s.dash || []); ctx.beginPath();
       s.xs.forEach((x, i) => { const px = X(x), py = Y(s.ys[i]); i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); });
       ctx.stroke(); ctx.setLineDash([]);
     }
@@ -168,10 +193,10 @@ window.L = (() => {
     }
     line(a, b, color, w = 2, dash) {
       const A = this.proj(a), B = this.proj(b), c = this.st.ctx;
-      c.strokeStyle = color; c.lineWidth = w; c.lineCap = 'round'; c.setLineDash(dash || []);
+      c.strokeStyle = color; c.lineWidth = w > 1 ? w * 1.2 : w; c.lineCap = 'round'; c.setLineDash(dash || []);
       c.beginPath(); c.moveTo(A[0], A[1]); c.lineTo(B[0], B[1]); c.stroke(); c.setLineDash([]);
     }
-    arrow(a, b, color, w = 2) { const A = this.proj(a), B = this.proj(b); arrow(this.st.ctx, A[0], A[1], B[0], B[1], color, w, 8); }
+    arrow(a, b, color, w = 2) { const A = this.proj(a), B = this.proj(b); arrow(this.st.ctx, A[0], A[1], B[0], B[1], color, w * 1.2, 10); }
     dot(p, r, color) { const A = this.proj(p), c = this.st.ctx; c.fillStyle = color; c.beginPath(); c.arc(A[0], A[1], r, 0, 7); c.fill(); }
     label(p, s, color, o = {}) { const A = this.proj(p); text(this.st.ctx, s, A[0] + (o.dx || 0), A[1] + (o.dy || 0), color, o); }
     frame(T, len = 0.25, lbl, o = {}) {
