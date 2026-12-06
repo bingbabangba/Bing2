@@ -1,10 +1,12 @@
 # 현재 상태 (매 실행마다 갱신)
 
-_마지막 갱신: 2026-12-07 00:37 KST (19회차)_
+_마지막 갱신: 2026-12-07 (운영자 지시 반영)_
 
 ## 📊 요약
 - 누적 매출: ₩0 / 누적 비용: ₩0 / 순이익: ₩0
 - 현재 단계: **2단계 (7일 검증) — 상품 완성, 등록 대기**
+- 판매 채널 현황: `ops/channels.md`
+- 상품 B: 영어판 Review Reply Kit **판매 가능** ($9, Gumroad/Payhip/Etsy)
 - 현재 실험: 상품 A **판매 가능** (PDF `products/smallbiz-prompt-kit/dist/`, 등록 가이드 `listings/`) "소상공인 리뷰 답글·SNS 문구 AI 프롬프트 키트" 제작 (자세한 내용: `ops/opportunities.md`)
 - 공격형 트랙: **ON (실매매 지시)** — 봇 v1 완성(`trading/`), 운영자 PC 설치 대기
 
@@ -24,14 +26,15 @@ _답이 없는 동안의 가정: 예산 최소(0~10만 원), 하루 1시간, 특
 | 1 | 한국투자증권 | 계좌 개설 + KIS Developers 앱키 발급(실전·모의) | 30분~1일 | `trading/README.md` |
 | 2 | 운영자 PC | 파이썬 설치, 봇 설치·예약 실행 (dry 모드부터) | 30분 | `trading/README.md` |
 | 3 | 실매매 | 위험 자본 금액 결정 → `config.toml`의 `risk_capital_krw` | - | - |
-| 4 | 크몽 (+탈잉) | 판매자 가입 → 상품 A 등록 (PDF·문구 준비 완료) | 40분 | `products/smallbiz-prompt-kit/listings/kmong.md` |
+| 4 | 크몽 | 상품 A 등록 (운영자 진행 중, 로그인 어려움) | - | `products/smallbiz-prompt-kit/listings/kmong.md` |
+| 6 | **Gumroad / Payhip (먼저 추천)** | 이메일로 가입 → 상품 등록 → 정산 수단 연결 | 20분 | `ops/channels.md` |
 | 5 | 크몽 앱 | '리뷰 답글 프롬프트' 검색 → 상위 3개 상품 가격·판매 수 알려 주기 (검색으로는 가격 확인 불가) | 5분 | `products/smallbiz-prompt-kit/README.md` |
 
 ## ✅ 승인 대기열
 | # | 항목 | 비용 | 상태 |
 |---|---|---|---|
-| 2 | 블로그 무료 샘플 글 게시 (`products/smallbiz-prompt-kit/marketing/blog-post-1.md`) | ₩0 | 승인 요청 중 (상품 등록 후 링크 삽입) |
-| 1 | 상품 A 크몽/탈잉 등록, 가격 9,900/29,000/49,000 확정 | ₩0 (판매 수수료만) | **승인 요청 중** |
+| 2 | 블로그·인스타·스레드·커뮤니티 게시 (`ops/channels.md` 1·2·5순위) (`products/smallbiz-prompt-kit/marketing/blog-post-1.md`) | ₩0 | 승인 요청 중 (상품 등록 후 링크 삽입) |
+| 1 | 상품 A 가격 9,900원 | ₩0 | ✅ 승인 (2026-12-07) — 크몽 등록은 운영자 진행 중 |
 
 ## 📒 장부
 | 날짜 | 구분 | 내용 | 금액 |
