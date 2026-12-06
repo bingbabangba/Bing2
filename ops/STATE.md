@@ -1,12 +1,13 @@
 # 현재 상태 (매 실행마다 갱신)
 
-_마지막 갱신: 2026-12-07 03:37 KST (20회차)_
+_마지막 갱신: 2026-12-07 06:37 KST (21회차)_
 
 ## 📊 요약
 - 누적 매출: ₩0 / 누적 비용: ₩0 / 순이익: ₩0
 - 현재 단계: **2단계 (7일 검증) — 상품 완성, 등록 대기**
 - 판매 채널 현황: `ops/channels.md`
 - 상품 B: 영어판 Review Reply Kit **판매 가능** ($9, Gumroad/Payhip/Etsy)
+- 상품 C: 리뷰 답글 대행 서비스 (월 3만 원~) 설계 완료 — `products/review-reply-service/`
 - 현재 실험: 상품 A **판매 가능** (PDF `products/smallbiz-prompt-kit/dist/`, 등록 가이드 `listings/`) "소상공인 리뷰 답글·SNS 문구 AI 프롬프트 키트" 제작 (자세한 내용: `ops/opportunities.md`)
 - 공격형 트랙: **ON (실매매 지시)** — 봇 v1 완성(`trading/`), 운영자 PC 설치 대기
 
@@ -27,6 +28,7 @@ _답이 없는 동안의 가정: 예산 최소(0~10만 원), 하루 1시간, 특
 | 2 | 운영자 PC | 파이썬 설치, 봇 설치·예약 실행 (dry 모드부터) | 30분 | `trading/README.md` |
 | 3 | 실매매 | 위험 자본 금액 결정 → `config.toml`의 `risk_capital_krw` | - | - |
 | 4 | 크몽 | 상품 A 등록 (운영자 진행 중, 로그인 어려움) | - | `products/smallbiz-prompt-kit/listings/kmong.md` |
+| 7 | 아는 가게 (상품 C) | 사장님 1명에게 리뷰 답글 10개 무료 체험 제안 (`outreach.md` 1번 문구) | 10분 | `products/review-reply-service/` |
 | 6 | **Gumroad / Payhip (먼저 추천)** | 이메일로 가입 → 상품 등록 → 정산 수단 연결 | 20분 | `ops/channels.md` |
 | 5 | 크몽 앱 | '리뷰 답글 프롬프트' 검색 → 상위 3개 상품 가격·판매 수 알려 주기 (검색으로는 가격 확인 불가) | 5분 | `products/smallbiz-prompt-kit/README.md` |
 
