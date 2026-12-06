@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>로봇시스템 기말 실습실</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;600&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="band top">
+ <div class="wrap">
+  <h1>로봇시스템 기말 실습실</h1>
+  <p class="lead">강의자료(Week 3–11)의 수식과 예제를 직접 움직여 보는 페이지입니다. 슬라이더를 움직이거나 그림을 끌면 행렬과 수치가 바로 바뀝니다. 각 단원 아래에서 해당 원본 슬라이드와 해설을 볼 수 있습니다.</p>
+  <div class="meta"><span>MECH583001 · 2026년 2학기</span><span>기말 12월 7일(월) 18:30–20:00 · 공대6호관 102호</span><span>3D 그림은 끌어서 회전, 휠로 확대</span></div>
+  <div class="hero">
+   <div class="fig" id="hero-fig"><span class="tip">PUMA 560 · 수정 DH 표로 그린 모델</span></div>
+   <div class="flow" aria-label="과목 흐름">
+    <a href="#frames"><b>ᴮp</b><span>좌표변환 T</span><b>ᴬp</b></a>
+    <a href="#chain"><b>q</b><span>정기구학 FK</span><b>T(q)</b></a>
+    <a href="#planar"><b>T_d</b><span>역기구학 IK</span><b>q</b></a>
+    <a href="#planar"><b>q̇</b><span>자코비안 J</span><b>ẋ</b></a>
+    <a href="#planar"><b>F</b><span>전치 Jᵀ</span><b>τ</b></a>
+    <a href="#pid"><b>e = r−y</b><span>PID 제어</span><b>u</b></a>
+    <a href="#traj"><b>A→B</b><span>궤적 생성</span><b>q_d(t)</b></a>
+    <a href="#diff"><b>ω_R, ω_L</b><span>차동구동</span><b>v, ω</b></a>
+    <a href="#legged"><b>CoM</b><span>지지영역 · ZMP</span><b>안정</b></a>
+   </div>
+  </div>
+ </div>
+</header>
+
+<nav class="toc" aria-label="단원"><div class="scroll">
+ <a href="#frames">좌표변환</a><a href="#euler">회전·오일러각</a><a href="#dh">DH 4단계</a><a href="#chain">정기구학 3D</a><a href="#planar">평면 IK·자코비안</a><a href="#omega">각속도 ω×r</a><a href="#pid">PID 제어</a><a href="#traj">궤적·추종오차</a><a href="#imp">임피던스</a><a href="#diff">차동구동</a><a href="#sensors">센서</a><a href="#legged">보행·ZMP</a><a href="#agv">AGV·AMR·지도</a><a href="#ai">로봇 지능·HRI</a><a href="#quiz">퀴즈</a><a href="#gallery">슬라이드 전체</a>
+</div></nav>
+
+<main>
+<!-- 1. 좌표변환 -->
+<section class="lab band" id="frames"><div class="wrap">
+ <div class="lab-h"><div><div class="wk">Week 4 · 기구학 기초</div><h2>좌표변환: ᴬp = ᴬR_B ᴮp + ᴬt</h2>
+  <p>B 프레임(주황 원점)을 끌어 옮기고, x축 끝의 손잡이를 돌리고, 점 P를 끌어 보세요. 아래 판독창의 계산이 강의 예제와 같은 순서로 바뀝니다.</p></div>
+  <div class="row"><button data-fr="lec" class="pri">강의 예제 30°, (10,5), (3,7)</button><button data-fr="tr">평행이동만</button><button data-fr="rot">회전만 90°</button><button data-fr="q1">예상문제 Q1</button></div></div>
+ <div class="bench">
+  <div class="fig tall" id="fr-fig"><span class="tip">회색 격자 = A 좌표, 주황 점선 격자 = B 좌표</span></div>
+  <div class="panel">
+   <div class="box">
+    <div class="ctl"><label for="fr-th">회전 θ</label><input type="range" id="fr-th" min="-180" max="180" step="1" value="30" data-u="°"><output for="fr-th"></output></div>
+    <div class="ctl"><label for="fr-tx">원점 t_x</label><input type="range" id="fr-tx" min="-6" max="16" step="0.5" value="10"><output for="fr-tx"></output></div>
+    <div class="ctl"><label for="fr-ty">원점 t_y</label><input type="range" id="fr-ty" min="-6" max="16" step="0.5" value="5"><output for="fr-ty"></output></div>
+    <div class="ctl"><label for="fr-bx">ᴮp_x</label><input type="range" id="fr-bx" min="-8" max="10" step="0.1" value="3"><output for="fr-bx"></output></div>
+    <div class="ctl"><label for="fr-by">ᴮp_y</label><input type="range" id="fr-by" min="-8" max="10" step="0.1" value="7"><output for="fr-by"></output></div>
+    <label class="chk"><input type="checkbox" id="fr-wrong">역변환 이동항을 −t로 잘못 쓰면?</label>
+   </div>
+   <div class="box read" id="fr-out"></div>
+  </div>
+ </div>
+ <div class="notes">
+  <div class="note"><h3>회전행렬 읽는 법</h3><ul><li>ᴬR_B의 <b>열</b> = B의 x, y, z 단위축을 A에서 표현한 것</li><li>열끼리 직교, 길이 1, det R = +1</li><li><span class="f">R⁻¹ = Rᵀ</span>: 회전행렬에서만 성립</li></ul></div>
+  <div class="note"><h3>동차변환 4×4</h3><span class="fb">T = [ R  t ]   점 = [x y z 1]ᵀ
+    [ 0  1 ]</span><ul><li>3열 = 그 프레임의 z축 방향, 4열 = 원점 위치</li><li>연쇄: <span class="f">ᴬT_C = ᴬT_B ᴮT_C</span></li></ul></div>
+  <div class="note warn"><h3>역변환: 시험 단골</h3><span class="fb">ᴮT_A = [ Rᵀ  −Rᵀt ]
+       [ 0     1  ]</span><p>이동항을 −t로 쓰면 틀립니다. 30°, (10,5) 예제의 정답은 (−11.160, 0.670, 0)입니다.</p></div>
+  <div class="note"><h3>세 가지 해석</h3><ul><li>프레임의 위치와 방향 기술</li><li>같은 점의 좌표 표현 변환 (기준을 바꿈)</li><li>점이나 물체를 실제로 움직이는 연산자</li></ul></div>
+ </div>
+ <div class="more"><h3>원본 슬라이드 (눌러서 해설 보기)</h3><div class="strip" data-s="w04-03,w04-06,w04-07,w04-08,w04-10,w04-11,w04-12,w04-13,w04-14,w04-18,w04-19,w04-20,w04-21,w04-22,w04-23,w04-24,w04-25"></div>
+  <h3>영상으로 더 보기</h3><div class="vids"><a href="https://www.youtube.com/results?search_query=Modern+Robotics+Lynch+homogeneous+transformation+matrices" target="_blank" rel="noopener">Modern Robotics 3.3 동차변환 (교재 저자 강의)</a><a href="https://www.youtube.com/results?search_query=rotation+matrix+robotics+intuition" target="_blank" rel="noopener">회전행렬 직관</a><a href="https://www.youtube.com/results?search_query=%EB%8F%99%EC%B0%A8%EB%B3%80%ED%99%98+%ED%96%89%EB%A0%AC+%EB%A1%9C%EB%B4%87%EA%B3%B5%ED%95%99" target="_blank" rel="noopener">동차변환 행렬 (한국어)</a></div></div>
+</div></section>
+
+<!-- 2. 오일러 -->
+<section class="lab band" id="euler"><div class="wrap">
+ <div class="lab-h"><div><div class="wk">Week 4 · 기본축 회전, Roll·Pitch·Yaw, Z–Y–X 회전</div><h2>회전 순서를 바꾸면 결과가 달라진다</h2>
+  <p>진행 슬라이더를 0→3으로 움직이면 z → 새 y → 새 x 순서로 한 단계씩 회전합니다. 순서를 X–Y–Z로 바꿔 같은 각도에서 자세가 어떻게 달라지는지 비교해 보세요.</p></div>
+  <div class="row"><button id="eu-play" class="pri">▶ 단계별 재생</button><button data-eu="lec">강의 예제 30·45·60</button><button data-eu="yaw">yaw만</button><button data-eu="pitch">pitch만</button><button data-eu="roll">roll만</button></div></div>
+ <div class="bench">
+  <div class="fig tall" id="eu-fig"><span class="tip">얇은 점선 = 고정 프레임 A, 흐린 프레임 = 중간 단계</span></div>
+  <div class="panel">
+   <div class="box">
+    <div class="ctl"><label for="eu-a">z (yaw) α</label><input type="range" id="eu-a" min="-180" max="180" value="30" data-u="°"><output for="eu-a"></output></div>
+    <div class="ctl"><label for="eu-b">y (pitch) β</label><input type="range" id="eu-b" min="-90" max="90" value="45" data-u="°"><output for="eu-b"></output></div>
+    <div class="ctl"><label for="eu-g">x (roll) γ</label><input type="range" id="eu-g" min="-180" max="180" value="60" data-u="°"><output for="eu-g"></output></div>
+    <div class="ctl"><label for="eu-s">진행</label><input type="range" id="eu-s" min="0" max="3" step="0.01" value="3"><output for="eu-s"></output></div>
+    <div class="ctl"><label for="eu-ord">순서</label><select id="eu-ord"><option value="ZYX">Z–Y–X: R = Rz Ry Rx</option><option value="XYZ">X–Y–Z: R = Rx Ry Rz</option></select><span></span></div>
+   </div>
+   <div class="box read" id="eu-out"></div>
+  </div>
+ </div>
+ <div class="notes">
+  <div class="note"><h3>기본축 회전 (c = cosθ, s = sinθ)</h3><span class="fb">Rx = [1 0 0; 0 c −s; 0 s c]
+Ry = [c 0 s; 0 1 0; −s 0 c]
+Rz = [c −s 0; s c 0; 0 0 1]</span><p>회전축 성분은 그대로입니다. <b>Ry만 sin 부호 위치가 반대</b>입니다.</p></div>
+  <div class="note"><h3>이름과 축</h3><ul><li>Roll = x, Pitch = y, Yaw = z</li><li>항공 NED처럼 축 정의가 다를 수 있으니 축과 순서를 같이 명시</li><li>오른손: x̂ × ŷ = ẑ, +z에서 보면 x→y가 반시계</li></ul></div>
+  <div class="note warn"><h3>이동축 Z–Y–X</h3><p>움직이는 좌표계의 z → 새 y → 새 x 순서로 돌리면 <span class="f">R = Rz(α)Ry(β)Rx(γ)</span>입니다. 행렬곱은 교환법칙이 성립하지 않습니다.</p><p class="cap">보충: 이동축 Z–Y–X는 고정축 X–Y–Z와 같은 행렬입니다.</p></div>
+ </div>
+ <div class="more"><h3>원본 슬라이드</h3><div class="strip" data-s="w04-04,w04-05,w04-07,w04-08,w04-15,w04-16,w04-17"></div>
+  <h3>영상으로 더 보기</h3><div class="vids"><a href="https://www.youtube.com/results?search_query=Modern+Robotics+rotation+matrices+3.2" target="_blank" rel="noopener">Modern Robotics 3.2 회전행렬</a><a href="https://www.youtube.com/results?search_query=euler+angles+gimbal+lock+explained" target="_blank" rel="noopener">오일러각·짐벌락</a><a href="https://www.youtube.com/results?search_query=roll+pitch+yaw+explained" target="_blank" rel="noopener">Roll·Pitch·Yaw</a></div></div>
+</div></section>
+
+<!-- 3. DH -->
+<section class="lab band" id="dh"><div class="wrap">
+ <div class="lab-h"><div><div class="wk">Week 5–6 · 정기구학 1·2</div><h2>수정 DH: x로 α, a 이동한 뒤 z로 θ, d</h2>
+  <p>한 링크 변환 A_i를 네 개의 기본 변환으로 쪼개서 보여 줍니다. 진행을 0→4로 움직이면 프레임 {i−1}이 한 단계씩 {i}가 됩니다. 규약을 표준 DH로 바꾸면 순서가 z 먼저로 바뀝니다.</p></div>
+  <div class="row"><button id="dh-play" class="pri">▶ 4단계 재생</button><select id="dh-conv" aria-label="규약"><option value="mod">수정 DH (Craig, 강의 주 규약)</option><option value="std">표준 DH (비교용)</option></select></div></div>
+ <div class="bench">
+  <div class="fig tall" id="dh-fig"><span class="tip">회색 긴 선 = 관절축 z_{i−1}, z_i · 주황 = 공통법선 a</span></div>
+  <div class="panel">
+   <div class="box">
+    <div class="ctl"><label for="dh-al">α (비틀림)</label><input type="range" id="dh-al" min="-180" max="180" step="5" value="-90" data-u="°"><output for="dh-al"></output></div>
+    <div class="ctl"><label for="dh-a">a (길이)</label><input type="range" id="dh-a" min="0" max="1" step="0.05" value="0.6"><output for="dh-a"></output></div>
+    <div class="ctl"><label for="dh-th">θ (관절각)</label><input type="range" id="dh-th" min="-180" max="180" step="5" value="40" data-u="°"><output for="dh-th"></output></div>
+    <div class="ctl"><label for="dh-d">d (오프셋)</label><input type="range" id="dh-d" min="0" max="1" step="0.05" value="0.4"><output for="dh-d"></output></div>
+    <div class="ctl"><label for="dh-s">진행</label><input type="range" id="dh-s" min="0" max="4" step="0.01" value="4"><output for="dh-s"></output></div>
+   </div>
+   <div class="box read" id="dh-out"></div>
+  </div>
+ </div>
+ <div class="notes">
+  <div class="note"><h3>네 파라미터 (수정 DH)</h3>
+   <div class="scroll"><table class="t"><thead><tr><th>기호</th><th>의미</th><th>측정</th></tr></thead><tbody>
+   <tr><td>a_(i−1)</td><td>z_(i−1)에서 z_i까지 거리</td><td>x_(i−1) 방향</td></tr>
+   <tr><td>α_(i−1)</td><td>z_(i−1)에서 z_i까지 각</td><td>x_(i−1) 주위</td></tr>
+   <tr><td>d_i</td><td>x_(i−1)에서 x_i까지 거리</td><td>z_i 방향</td></tr>
+   <tr><td>θ_i</td><td>x_(i−1)에서 x_i까지 각</td><td>z_i 주위</td></tr></tbody></table></div>
+   <p class="cap">외우는 법: a·α는 x(이전), d·θ는 z(현재). R관절은 θ, P관절은 d가 변수</p></div>
+  <div class="note warn"><h3>일반 행렬 (수정 DH)</h3><span class="fb">[  c     −s     0    a   ]
+[ s·cα  c·cα  −sα  −d·sα ]
+[ s·sα  c·sα   cα   d·cα ]
+[  0      0     0    1   ]</span><p>이동열 = [a, −d sinα, d cosα]ᵀ. α=0이면 [a,0,d], α=90°면 [a,−d,0]</p></div>
+  <div class="note"><h3>표준 vs 수정</h3><ul><li>표준: 관절 i축 = z_(i−1), A = Rz(θ)Tz(d)Tx(a)Rx(α)</li><li>수정: 관절 i축 = z_i, A = Rx(α)Tx(a)Rz(θ)Tz(d)</li><li>첨자만 다른 게 아니라 프레임 위치와 곱 순서가 다르므로 <b>섞으면 안 됨</b></li></ul></div>
+  <div class="note"><h3>축 설정 원칙</h3><ul><li>z = 관절 운동축, x = 공통법선, y = 오른손 완성</li><li>두 축이 교차하면 a = 0 (α는 0이 아닐 수 있음)</li><li>평행이고 같은 방향이면 α = 0</li><li>원본 W6 p.3의 D_X(d_i)는 D_Z(d_i)의 오타</li></ul></div>
+ </div>
+ <div class="more"><h3>원본 슬라이드</h3><div class="strip" data-s="w05-03,w05-04,w05-06,w05-07,w05-08,w05-17,w05-18,w05-19,w05-20,w05-21,w05-23,w06-02,w06-03,w06-04"></div>
+  <h3>영상으로 더 보기</h3><div class="vids"><a href="https://www.youtube.com/results?search_query=Denavit+Hartenberg+parameters+explained+animation" target="_blank" rel="noopener">DH 파라미터 애니메이션</a><a href="https://www.youtube.com/results?search_query=modified+DH+Craig+convention" target="_blank" rel="noopener">Craig 수정 DH</a><a href="https://www.youtube.com/results?search_query=DH+%ED%8C%8C%EB%9D%BC%EB%AF%B8%ED%84%B0+%EB%A1%9C%EB%B4%87" target="_blank" rel="noopener">DH 파라미터 (한국어)</a></div></div>
+</div></section>
+
+<!-- 4. 체인 -->
+<section class="lab band" id="chain"><div class="wrap">
+ <div class="lab-h"><div><div class="wk">Week 5–6, 8 · 정기구학 예제와 기하 자코비안</div><h2>DH 표 → A₁A₂⋯A_n → 끝단 자세</h2>
+  <p>강의의 로봇을 골라 관절 슬라이더를 움직여 보세요. DH 표의 변수 칸, 전체 변환 ⁰T_n, 그리고 같은 모델로 계산한 6×n 기하 자코비안이 함께 바뀝니다.</p></div>
+  <div class="row"><select id="ch-rb" aria-label="로봇"></select><button id="ch-dance">자동 움직임</button><button id="ch-zero">영점</button></div></div>
+ <div class="bench">
+  <div class="fig tall" id="ch-fig"><span class="tip">끌어서 회전 · 주황 화살표 = 각 관절이 단위속도일 때 끝단 선속도 (J 열)</span></div>
+  <div class="panel">
+   <div class="box"><div id="ch-q"></div><label class="chk"><input type="checkbox" id="ch-fr" checked>관절 프레임</label><label class="chk"><input type="checkbox" id="ch-jc" checked>J 열 화살표</label></div>
+   <div class="box read" id="ch-T"></div>
+  </div>
+ </div>
+ <div class="bench" style="margin-top:16px">
+  <div class="box"><h3>DH 표 (α_(i−1), a_(i−1), d_i, θ_i) · 노란 칸 = 변수</h3><div class="scroll" id="ch-tab"></div><p class="cap" id="ch-note"></p></div>
+  <div class="box read" id="ch-J"></div>
+ </div>
+ <div class="notes">
+  <div class="note"><h3>정기구학 4단계</h3><ol><li>프레임 설정</li><li>DH 표 작성</li><li>개별 A_i 계산</li><li>⁰T_n = A₁A₂⋯A_n (베이스부터 끝단 순서)</li></ol><p>공구가 떨어져 있으면 고정 공구 변환을 마지막에 곱합니다. 이 행은 자유도를 늘리지 않습니다.</p></div>
+  <div class="note warn"><h3>기하 자코비안 열</h3><span class="fb">R 관절: [ z_i × (p_e − o_i) ;  z_i ]
+P 관절: [ z_i ; 0 ]</span><p>z_i, o_i는 ⁰T_i의 3열과 4열에서 읽습니다. 수정 DH에서는 관절 i의 축이 z_i입니다. 표준 DH 슬라이드는 z_(i−1), p_(i−1)로 씁니다.</p></div>
+  <div class="note"><h3>검산 습관</h3><ul><li>마지막 행이 [0 0 0 1]인가</li><li>회전부가 직교인가</li><li>영점 자세가 그림과 맞는가</li><li>DH 표 행 수 ≠ 자유도 (고정 행 제외)</li></ul></div>
+  <div class="note"><h3>PUMA IK 전략 (W7)</h3><p>A₁⋯A₆ = T_d의 원소를 비교합니다. 양변에 A₁⁻¹을 곱한 <span class="f">A₁⁻¹T_d = A₂⋯A₆</span>로 θ₁을 분리합니다. (A₁A₂)⁻¹ = A₂⁻¹A₁⁻¹, 순서가 역순입니다.</p></div>
+ </div>
+ <div class="more"><h3>원본 슬라이드</h3><div class="strip" data-s="w05-15,w05-16,w05-24,w05-27,w05-28,w06-05,w06-06,w06-07,w06-08,w06-09,w06-10,w06-11,w06-12,w06-13,w06-14,w06-15,w06-16,w06-17,w06-18,w06-19,w06-20,w07-15,w07-16,w07-17,w07-18,w07-19,w08-22,w08-25,w08-26"></div>
+  <h3>영상으로 더 보기</h3><div class="vids"><a href="https://www.youtube.com/results?search_query=PUMA+560+forward+kinematics" target="_blank" rel="noopener">PUMA 560 정기구학</a><a href="https://www.youtube.com/results?search_query=Modern+Robotics+forward+kinematics+chapter+4" target="_blank" rel="noopener">Modern Robotics 4장 정기구학</a><a href="https://www.youtube.com/results?search_query=geometric+jacobian+robot+manipulator" target="_blank" rel="noopener">기하 자코비안</a></div></div>
+</div></section>
+
+<!-- 5. 평면 -->
+<section class="lab band" id="planar"><div class="wrap">
+ <div class="lab-h"><div><div class="wk">Week 7–8 · 역기구학, 자코비안, 특이점, 힘 매핑</div><h2>평면 2R·3R: 목표를 끌면 IK를 단계별로 풉니다</h2>
+  <p>그림 위를 누르거나 끌면 목표점이 되고, 두 팔꿈치 해(실선 = 선택, 점선 = 다른 해)가 계산됩니다. 관절 슬라이더를 움직이면 정기구학 모드가 됩니다. 관절속도와 끝단 힘으로 J와 Jᵀ도 확인해 보세요.</p></div>
+  <div class="row"><select id="pl-n" aria-label="로봇"><option value="2">평면 2R</option><option value="3">평면 3R (방향 φ 포함)</option></select><button id="pl-br" class="pri">팔꿈치 분기 전환 (s₂ 부호)</button><button data-pl="ex">강의 수치예제 (1,1)</button><button data-pl="q2">예상문제 (0, √2)</button><button data-pl="out">도달 불가 (3,0)</button><button data-pl="sing">특이점 θ₂=0</button></div></div>
+ <div class="bench">
+  <div class="fig tall" id="pl-fig"><span class="tip">링 = 도달 작업공간 · 타원 = 단위 관절속도로 낼 수 있는 끝단 속도</span></div>
+  <div class="panel">
+   <div class="box">
+    <div class="ctl"><label for="pl-L1">L₁</label><input type="range" id="pl-L1" min="0.4" max="1.5" step="0.05" value="1"><output for="pl-L1"></output></div>
+    <div class="ctl"><label for="pl-L2">L₂</label><input type="range" id="pl-L2" min="0.2" max="1.5" step="0.05" value="1"><output for="pl-L2"></output></div>
+    <div class="ctl pl3"><label for="pl-L3">L₃ (공구)</label><input type="range" id="pl-L3" min="0.1" max="0.8" step="0.05" value="0.4"><output for="pl-L3"></output></div>
+    <div class="ctl"><label for="pl-t1">θ₁</label><input type="range" id="pl-t1" min="-180" max="180" value="0" data-u="°"><output for="pl-t1"></output></div>
+    <div class="ctl"><label for="pl-t2">θ₂</label><input type="range" id="pl-t2" min="-180" max="180" value="90" data-u="°"><output for="pl-t2"></output></div>
+    <div class="ctl pl3"><label for="pl-t3">θ₃</label><input type="range" id="pl-t3" min="-180" max="180" value="0" data-u="°"><output for="pl-t3"></output></div>
+    <div class="ctl pl3"><label for="pl-phi">목표 φ</label><input type="range" id="pl-phi" min="-180" max="180" value="90" data-u="°"><output for="pl-phi"></output></div>
+   </div>
+   <div class="box read" id="pl-ik"></div>
+  </div>
+ </div>
+ <div class="bench" style="margin-top:16px">
+  <div class="box">
+   <h3>속도: ẋ = J q̇ · 힘: τ = Jᵀ F</h3>
+   <div class="ctl"><label for="pl-qd1">q̇₁</label><input type="range" id="pl-qd1" min="-1" max="1" step="0.05" value="0.5" data-u=" rad/s"><output for="pl-qd1"></output></div>
+   <div class="ctl"><label for="pl-qd2">q̇₂</label><input type="range" id="pl-qd2" min="-1" max="1" step="0.05" value="0" data-u=" rad/s"><output for="pl-qd2"></output></div>
+   <div class="ctl pl3"><label for="pl-qd3">q̇₃</label><input type="range" id="pl-qd3" min="-1" max="1" step="0.05" value="0" data-u=" rad/s"><output for="pl-qd3"></output></div>
+   <div class="ctl"><label for="pl-fx">F_x</label><input type="range" id="pl-fx" min="-10" max="10" step="0.5" value="0" data-u=" N"><output for="pl-fx"></output></div>
+   <div class="ctl"><label for="pl-fy">F_y</label><input type="range" id="pl-fy" min="-10" max="10" step="0.5" value="-5" data-u=" N"><output for="pl-fy"></output></div>
+   <div><label class="chk"><input type="checkbox" id="pl-ws" checked>작업공간</label><label class="chk"><input type="checkbox" id="pl-jc" checked>J 열</label><label class="chk"><input type="checkbox" id="pl-el" checked>속도 타원</label><label class="chk"><input type="checkbox" id="pl-fo" checked>힘 F</label></div>
+   <div class="read" id="pl-j"></div>
+  </div>
+  <div class="panel"><div class="fig short" id="pl-det"></div><div class="box read" id="pl-tau"></div></div>
+ </div>
+ <div class="notes">
+  <div class="note warn"><h3>2R 해석해 (순서대로)</h3><span class="fb">c₂ = (x²+y²−L₁²−L₂²) / (2L₁L₂)
+|c₂| > 1 → 해 없음
+s₂ = ±√(1−c₂²)   ← 팔꿈치 두 분기
+θ₂ = atan2(s₂, c₂)
+k₁ = L₁+L₂c₂,  k₂ = L₂s₂
+θ₁ = atan2(y,x) − atan2(k₂,k₁)
+θ₃ = φ − θ₁ − θ₂</span><p class="cap">원본 k₂ = L₂는 오타이고, 맞는 식은 L₂ sinθ₂입니다. 3R에서 공구 L₃가 있으면 손목점 (x − L₃cosφ, y − L₃sinφ)을 먼저 구합니다.</p></div>
+  <div class="note"><h3>기하학적 방법</h3><p>코사인 법칙: r² = L₁² + L₂² − 2L₁L₂cos(π−θ₂). 삼각형 내각은 θ₂가 아니라 π−θ₂입니다.</p><p>β = atan2(y,x), γ = <b>acos</b>((r²+L₁²−L₂²)/(2L₁r)), θ₁ = β ∓ γ (원본은 acos 누락)</p></div>
+  <div class="note"><h3>IK 해의 개수</h3><ul><li>작업공간 밖: 0개</li><li>경계(완전히 폄): 1개</li><li>내부: 팔꿈치 위·아래 2개 (이산 복수해)</li><li>여유 자유도: 무한개 (연속 해집합)</li><li>L₁ = L₂이고 목표가 원점이면 θ₁ 임의</li></ul><p>해석법은 모든 분기를 구합니다. 수치법은 초기값에 따라 한 해로 수렴합니다.</p></div>
+  <div class="note"><h3>자코비안 요점</h3><ul><li>J_ij = ∂f_i/∂q_j, 크기 m×n, 자세에 따라 변함</li><li>2R: det J = L₁L₂ sinθ₂ → θ₂ = 0, π에서 특이</li><li>특이점: 한 방향으로 순간속도를 못 냄, J⁻¹ 불가</li><li>τ = JᵀF는 τᵀq̇ = Fᵀẋ (일률 보존)에서 나옴</li><li>3R 방향 행이 [1 1 1]인 이유: 각 관절각이 φ에 똑같이 더해짐</li></ul></div>
+ </div>
+ <div class="more"><h3>원본 슬라이드</h3><div class="strip" data-s="w05-09,w05-10,w05-25,w05-26,w07-02,w07-03,w07-04,w07-05,w07-06,w07-07,w07-08,w07-09,w07-10,w07-11,w07-12,w07-13,w07-14,w08-02,w08-04,w08-05,w08-06,w08-07,w08-08,w08-10,w08-11,w08-12,w08-14,w08-23,w08-24,w03-18,w03-19"></div>
+  <h3>영상으로 더 보기</h3><div class="vids"><a href="https://www.youtube.com/results?search_query=2R+planar+manipulator+inverse+kinematics+elbow+up+down" target="_blank" rel="noopener">2R 역기구학 elbow up/down</a><a href="https://www.youtube.com/results?search_query=Modern+Robotics+inverse+kinematics+chapter+6" target="_blank" rel="noopener">Modern Robotics 6장 역기구학</a><a href="https://www.youtube.com/results?search_query=Modern+Robotics+manipulability+ellipsoid+singularities" target="_blank" rel="noopener">특이점·조작성 타원</a><a href="https://www.youtube.com/results?search_query=%EC%97%AD%EA%B8%B0%EA%B5%AC%ED%95%99+2%EB%A7%81%ED%81%AC" target="_blank" rel="noopener">역기구학 2링크 (한국어)</a></div></div>
+</div></section>
+
+<!-- 6. 각속도 -->
+<section class="lab band" id="omega"><div class="wrap">
+ <div class="lab-h"><div><div class="wk">Week 8 · 회전행렬 미분, 반대칭행렬, 속도 전파</div><h2>몸체에 고정된 벡터의 속도는 ṙ = ω × r</h2>
+  <p>판이 ω로 돕니다. 벡터 r의 끝을 끌어 보세요. ṙ(주황)은 항상 r에 수직이고, 크기는 |ω||r|입니다.</p></div>
+  <div class="row"><button id="om-run" class="pri">⏸ 멈춤</button></div></div>
+ <div class="bench">
+  <div class="fig" id="om-fig"></div>
+  <div class="panel"><div class="box"><div class="ctl"><label for="om-w">ω_z</label><input type="range" id="om-w" min="-3" max="3" step="0.1" value="1" data-u=" rad/s"><output for="om-w"></output></div></div><div class="box read" id="om-out"></div></div>
+ </div>
+ <div class="notes">
+  <div class="note warn"><h3>유도</h3><span class="fb">RRᵀ = I  →  ṘRᵀ + RṘᵀ = 0
+Ω = ṘRᵀ 는 반대칭  →  Ṙ = S(ω)R</span><p>ω는 기준 프레임에서 표현한 각속도입니다. RᵀṘ은 몸체 프레임 표현입니다.</p></div>
+  <div class="note"><h3>외적행렬 S(a)</h3><span class="fb">[  0   −a_z   a_y ]
+[ a_z    0   −a_x ]   S(a)b = a×b
+[ −a_y  a_x    0  ]</span><p>반대칭: A = −Aᵀ, 대각항 0</p></div>
+  <div class="note"><h3>이동 프레임의 점 속도</h3><span class="fb">p⁰ = o₁⁰ + R₁⁰ p¹
+ṗ⁰ = ȯ₁⁰ + R₁⁰ ṗ¹ + ω × r</span><p>= 원점 이동 + 상대운동 + 회전 효과. 링크에 고정된 점이면 상대운동 항은 0입니다. 벡터는 같은 좌표계로 바꾼 뒤 더합니다.</p></div>
+  <div class="note"><h3>관절별 속도 전파</h3><ul><li>P관절: 각속도 추가 0, 선속도 ḋ z 추가</li><li>R관절: 각속도 θ̇ z 추가, 축에서 떨어진 점에 ω×r</li><li>ω ≠ RPY 각의 미분 (기하 vs 해석 자코비안)</li></ul></div>
+ </div>
+ <div class="more"><h3>원본 슬라이드</h3><div class="strip" data-s="w08-09,w08-13,w08-15,w08-16,w08-17,w08-18,w08-19,w08-20,w08-21,w08-22"></div>
+  <h3>영상으로 더 보기</h3><div class="vids"><a href="https://www.youtube.com/results?search_query=Modern+Robotics+angular+velocities+3.2.2" target="_blank" rel="noopener">Modern Robotics 각속도</a><a href="https://www.youtube.com/results?search_query=skew+symmetric+matrix+angular+velocity" target="_blank" rel="noopener">반대칭행렬과 각속도</a></div></div>
+</div></section>
+
+<!-- 7. PID -->
+<section class="lab band" id="pid"><div class="wrap">
+ <div class="lab-h"><div><div class="wk">Week 9 · 중첩 제어 루프, 피드백, PID, 동역학</div><h2>PID 게인을 바꾸며 관절 응답 보기</h2>
+  <p>중력이 걸린 1관절 팔이 0°에서 목표각으로 움직입니다. 모델은 J q̈ = u − b q̇ − mgl·sin q + 외란입니다. P만 쓰면 중력 때문에 정상상태 오차가 남고, I항이 이 오차를 없애는 것을 확인해 보세요.</p></div>
+  <div class="row"><button data-pid="p">P만</button><button data-pid="pd">PD</button><button data-pid="pi">PI</button><button data-pid="pid" class="pri">PID</button><button data-pid="hi">Kp 과다</button></div></div>
+ <div class="bench">
+  <div class="fig tall" id="pid-fig"></div>
+  <div class="panel">
+   <div class="box">
+    <div class="ctl"><label for="pid-kp">K_p</label><input type="range" id="pid-kp" min="0" max="20" step="0.1" value="5"><output for="pid-kp"></output></div>
+    <div class="ctl"><label for="pid-ki">K_i</label><input type="range" id="pid-ki" min="0" max="40" step="0.5" value="8"><output for="pid-ki"></output></div>
+    <div class="ctl"><label for="pid-kd">K_d</label><input type="range" id="pid-kd" min="0" max="1.5" step="0.01" value="0.3"><output for="pid-kd"></output></div>
+    <div class="ctl"><label for="pid-tg">목표각</label><input type="range" id="pid-tg" min="10" max="150" value="90" data-u="°"><output for="pid-tg"></output></div>
+    <div><label class="chk"><input type="checkbox" id="pid-grav" checked>중력</label><label class="chk"><input type="checkbox" id="pid-dist">외란 (2.5 s)</label><label class="chk"><input type="checkbox" id="pid-noise">센서 잡음</label><label class="chk"><input type="checkbox" id="pid-sat">토크 포화 ±2</label></div>
+   </div>
+   <div class="box read" id="pid-m"></div>
+  </div>
+ </div>
+ <div class="bench" style="margin-top:16px">
+  <div class="scroll"><div class="fig short" id="casc-fig" style="min-width:640px"></div></div>
+  <div class="box"><h3>피드백 블록도와 중첩 루프</h3><p>오차 e = r − y_m을 제어기에 넣어 명령 u를 만들고, 드라이버와 구동기가 토크를 냅니다. 바깥 위치 루프는 속도를 명령하고, 속도 루프는 전류(토크)를 명령합니다. <b>가장 안쪽 전류 루프가 가장 빠릅니다.</b></p><p class="cap">예: 목표 90°, 엔코더 80°이면 e = 10°. 제어기는 실제 y가 아닌 측정값 y_m과 비교하므로, 센서 편향이 있으면 틀린 값에 맞추게 됩니다.</p></div>
+ </div>
+ <div class="notes">
+  <div class="note warn"><h3>PID 세 항</h3><span class="fb">u = K_p e + K_i ∫e dt + K_d de/dt</span><ul><li>P: 현재 오차, 크면 빠르지만 오버슈트</li><li>I: 누적 오차, <b>정상상태 오차 제거</b>, 포화 시 와인드업</li><li>D: 변화율, 감쇠, <b>잡음 증폭</b></li></ul></div>
+  <div class="note"><h3>응답 지표</h3><ul><li>상승시간 (10→90%)</li><li>오버슈트 (%)</li><li>정착시간 (±2%)</li><li>정상상태 오차</li></ul><p>게인을 키운다고 항상 좋아지지는 않습니다.</p></div>
+  <div class="note"><h3>동역학과 하중</h3><span class="fb">τ = M(q)q̈ + c(q,q̇) + g(q)
+τ_load = Jᵀ F</span><p>정지해 있어도 토크가 필요한 이유는 중력과 외부 하중입니다. 정동역학은 τ → q̈, 역동역학은 원하는 운동 → τ (모터 선정에 사용)입니다.</p></div>
+  <div class="note"><h3>피드백 vs 피드포워드</h3><p>피드백은 측정된 오차를 보정합니다(외란 대응). 피드포워드는 모델로 필요한 입력을 미리 계산합니다. 두 방법을 같이 씁니다.</p></div>
+ </div>
+ <div class="more"><h3>원본 슬라이드</h3><div class="strip" data-s="w09-01,w09-02,w09-03,w09-04,w09-05,w09-10,w09-11,w03-20,w03-22"></div>
+  <h3>영상으로 더 보기</h3><div class="vids"><a href="https://www.youtube.com/results?search_query=PID+control+simply+explained" target="_blank" rel="noopener">PID 쉽게 이해하기</a><a href="https://www.youtube.com/results?search_query=MATLAB+Understanding+PID+Control" target="_blank" rel="noopener">MATLAB: Understanding PID</a><a href="https://www.youtube.com/results?search_query=cascade+control+position+velocity+current+loop+motor" target="_blank" rel="noopener">모터 중첩 제어 루프</a><a href="https://www.youtube.com/results?search_query=PID+%EC%A0%9C%EC%96%B4+%EC%89%BD%EA%B2%8C" target="_blank" rel="noopener">PID 제어 (한국어)</a></div></div>
+</div></section>
+
+<!-- 8. 궤적 -->
+<section class="lab band" id="traj"><div class="wrap">
+ <div class="lab-h"><div><div class="wk">Week 9 · 경로와 궤적, 궤적 추종 오차 (Week 3 궤적 생성)</div><h2>속도 그래프의 넓이가 곧 변위</h2>
+  <p>사다리꼴, S-curve, 3차 다항식 궤적을 비교합니다. 강의 예제(1 rad, v_max 0.5, a_max 0.5)는 1초 가속, 1초 정속, 1초 감속이고 넓이는 0.25 + 0.5 + 0.25 = 1 rad입니다.</p></div>
+  <div class="row"><select id="tj-prof" aria-label="궤적"><option value="trap">사다리꼴 속도</option><option value="s">S-curve (jerk 제한)</option><option value="cubic">3차 다항식</option></select><button data-tj="lec" class="pri">강의 예제</button><button data-tj="tri">삼각형이 되는 경우</button></div></div>
+ <div class="bench">
+  <div class="fig tall" id="tj-fig"></div>
+  <div class="panel">
+   <div class="box">
+    <div class="ctl"><label for="tj-D">이동량 D</label><input type="range" id="tj-D" min="0.2" max="3" step="0.05" value="1" data-u=" rad"><output for="tj-D"></output></div>
+    <div class="ctl"><label for="tj-v">v_max</label><input type="range" id="tj-v" min="0.1" max="2" step="0.05" value="0.5"><output for="tj-v"></output></div>
+    <div class="ctl"><label for="tj-a">a_max</label><input type="range" id="tj-a" min="0.1" max="3" step="0.05" value="0.5"><output for="tj-a"></output></div>
+    <div class="ctl"><label for="tj-j">S-curve t_j</label><input type="range" id="tj-j" min="0.05" max="1" step="0.05" value="0.4" data-u=" s"><output for="tj-j"></output></div>
+    <div class="ctl"><label for="tj-T">3차 T</label><input type="range" id="tj-T" min="0.5" max="6" step="0.1" value="3" data-u=" s"><output for="tj-T"></output></div>
+   </div>
+   <div class="box read" id="tj-out"></div>
+  </div>
+ </div>
+ <div class="bench" style="margin-top:16px">
+  <div class="fig" id="tk-fig"></div>
+  <div class="panel"><div class="box"><h3>궤적 추종 오차</h3>
+   <div class="ctl"><label for="tk-tau">지연 τ</label><input type="range" id="tk-tau" min="0" max="0.5" step="0.005" value="0.165" data-u=" s"><output for="tk-tau"></output></div>
+   <label class="chk"><input type="checkbox" id="tk-ff">피드포워드 추가</label>
+   <div class="read" id="tk-out"></div><p class="cap">e(t) = q_ref(t) − q(t). 기준 0.5 sin(πt/2)을 1차 지연으로 따라갑니다. τ ≈ 0.165 s일 때 강의 예시값(peak 0.127, RMS 0.087)과 비슷합니다.</p></div></div>
+ </div>
+ <div class="notes">
+  <div class="note"><h3>경로 vs 궤적</h3><p>경로 q(s)는 시간이 없는 기하학적 모양입니다. 궤적 q_d(t) = q(s(t))는 언제, 얼마나 빨리 지나갈지까지 정합니다.</p></div>
+  <div class="note warn"><h3>사다리꼴 계산</h3><span class="fb">t_a = v_max / a_max
+D ≥ v_max·t_a → t_c = (D − v_max t_a)/v_max
+D < v_max·t_a → 삼각형, t_a = √(D/a_max)
+T = 2t_a + t_c</span></div>
+  <div class="note"><h3>3차 다항식 (시작·끝 속도 0)</h3><span class="fb">q(t) = q₀ + (3D/T²)t² − (2D/T³)t³
+v_max = 1.5 D/T,  a(0) = 6D/T²</span><p>S-curve는 jerk(가가속도)를 제한해서 더 부드럽습니다.</p></div>
+  <div class="note"><h3>오차 지표</h3><span class="fb">Peak = max|e(t)|
+RMS = √(Σ e[k]² / N)   (RMS ≤ Peak)</span><p>원인은 지연, 마찰, 하중 변화, 구동기 한계입니다.</p></div>
+ </div>
+ <div class="more"><h3>원본 슬라이드</h3><div class="strip" data-s="w09-12,w09-13,w03-13,w03-21"></div>
+  <h3>영상으로 더 보기</h3><div class="vids"><a href="https://www.youtube.com/results?search_query=trapezoidal+velocity+profile+motion+planning" target="_blank" rel="noopener">사다리꼴 속도 프로파일</a><a href="https://www.youtube.com/results?search_query=S-curve+motion+profile+jerk" target="_blank" rel="noopener">S-curve와 jerk</a><a href="https://www.youtube.com/results?search_query=Modern+Robotics+trajectory+generation+chapter+9" target="_blank" rel="noopener">Modern Robotics 9장 궤적</a></div></div>
+</div></section>
+
+<!-- 9. 임피던스 -->
+<section class="lab band" id="imp"><div class="wrap">
+ <div class="lab-h"><div><div class="wk">Week 9 · 힘 제어와 임피던스</div><h2>가상 스프링–댐퍼: 정지 변위는 F/K</h2>
+  <p>끝단에 외력 F가 걸리면 M Δẍ + D Δẋ + K Δx = F를 따라 움직입니다. D를 바꾸면 흔들림만 달라지고, 최종 변위는 그대로인 것을 확인해 보세요.</p></div>
+  <div class="row"><button data-im="lec" class="pri">강의 예제 5 N, K=100</button><button data-im="soft">부드럽게 (K 낮춤)</button><button data-im="under">감쇠 부족</button><button id="im-go">▶ 다시 재생</button></div></div>
+ <div class="bench">
+  <div class="fig tall" id="im-fig"></div>
+  <div class="panel"><div class="box">
+   <div class="ctl"><label for="im-M">M 관성</label><input type="range" id="im-M" min="0.1" max="5" step="0.1" value="1" data-u=" kg"><output for="im-M"></output></div>
+   <div class="ctl"><label for="im-D">D 감쇠</label><input type="range" id="im-D" min="0" max="60" step="0.5" value="12" data-u=" N·s/m"><output for="im-D"></output></div>
+   <div class="ctl"><label for="im-K">K 강성</label><input type="range" id="im-K" min="20" max="500" step="5" value="100" data-u=" N/m"><output for="im-K"></output></div>
+   <div class="ctl"><label for="im-F">F_ext</label><input type="range" id="im-F" min="0" max="20" step="0.5" value="5" data-u=" N"><output for="im-F"></output></div>
+  </div><div class="box read" id="im-out"></div></div>
+ </div>
+ <div class="notes">
+  <div class="note"><h3>힘 제어</h3><p>F_ref − F_meas를 줄여 목표 접촉력을 따라가게 합니다.</p></div>
+  <div class="note warn"><h3>임피던스 제어</h3><span class="fb">M Δẍ + D Δẋ + K Δx = F_ext
+정지: Δx = F_ext / K
+5 N / 100 N/m = 0.05 m = 50 mm</span></div>
+  <div class="note"><h3>직관</h3><ul><li>K가 작을수록 같은 힘에 더 많이 밀림 (유연함, 삽입 작업)</li><li>D는 과도 진동과 수렴 모양만 바꿈</li><li>보충: ζ = D / (2√(MK)), ω_n = √(K/M)</li></ul></div>
+ </div>
+ <div class="more"><h3>원본 슬라이드</h3><div class="strip" data-s="w09-14,w03-05"></div>
+  <h3>영상으로 더 보기</h3><div class="vids"><a href="https://www.youtube.com/results?search_query=impedance+control+robot+explained" target="_blank" rel="noopener">임피던스 제어</a><a href="https://www.youtube.com/results?search_query=mass+spring+damper+damping+ratio+animation" target="_blank" rel="noopener">질량–스프링–댐퍼</a></div></div>
+</div></section>
+
+<!-- 10. 차동구동 -->
+<section class="lab band" id="diff"><div class="wrap">
+ <div class="lab-h"><div><div class="wk">Week 9–10 · 차동구동, 오도메트리, 바퀴형 이동로봇</div><h2>좌우 바퀴 속도로 움직이고, 슬립은 오도메트리 오차로 쌓인다</h2>
+  <p>검정 궤적은 실제 경로이고, 주황 점선은 엔코더만으로 추정한 오도메트리입니다. 슬립을 올리면 두 선이 점점 벌어집니다.</p></div>
+  <div class="row"><button data-dd="st">직진</button><button data-dd="spin">제자리 회전</button><button data-dd="circ" class="pri">원 주행</button><button id="dd-reset">리셋</button></div></div>
+ <div class="bench">
+  <div class="fig tall" id="dd-fig"></div>
+  <div class="panel"><div class="box">
+   <div class="ctl"><label for="dd-wr">ω_R</label><input type="range" id="dd-wr" min="-10" max="10" step="0.5" value="8" data-u=" rad/s"><output for="dd-wr"></output></div>
+   <div class="ctl"><label for="dd-wl">ω_L</label><input type="range" id="dd-wl" min="-10" max="10" step="0.5" value="5" data-u=" rad/s"><output for="dd-wl"></output></div>
+   <div class="ctl"><label for="dd-r">반경 r</label><input type="range" id="dd-r" min="0.03" max="0.15" step="0.005" value="0.08" data-u=" m"><output for="dd-r"></output></div>
+   <div class="ctl"><label for="dd-b">간격 b</label><input type="range" id="dd-b" min="0.2" max="0.8" step="0.02" value="0.4" data-u=" m"><output for="dd-b"></output></div>
+   <div class="ctl"><label for="dd-slip">슬립</label><input type="range" id="dd-slip" min="0" max="25" step="1" value="6" data-u=" %"><output for="dd-slip"></output></div>
+  </div><div class="box read" id="dd-out"></div></div>
+ </div>
+ <div class="notes">
+  <div class="note warn"><h3>차동구동 기구학</h3><span class="fb">v = r(ω_R + ω_L)/2
+ω = r(ω_R − ω_L)/b
+ẋ = v cosθ, ẏ = v sinθ, θ̇ = ω</span><p>전제는 순수 구름, 횡미끄럼 없음입니다. 보충: 회전반경 R = v/ω</p></div>
+  <div class="note"><h3>직관</h3><ul><li>좌우 같으면 직진</li><li>크기가 같고 방향이 반대면 제자리 회전</li><li>오른쪽이 빠르면 ω &gt; 0 (좌회전)</li><li>비홀로노믹: 옆으로 바로 이동 불가</li></ul></div>
+  <div class="note"><h3>오도메트리</h3><p>바퀴 운동을 누적한 상대 위치 추정입니다. 엔코더가 정확해도 슬립이나 반경 오차는 <b>누적</b>됩니다. 그래서 IMU, LiDAR, 지도로 보정합니다.</p></div>
+  <div class="note"><h3>바퀴형 구동</h3><ul><li>차동형: 좌우 속도 차이로 회전</li><li>전방향형: 특수 바퀴로 측면 이동 (지면 영향)</li><li>무게중심 위치와 전복 여유도 확인</li></ul></div>
+ </div>
+ <div class="more"><h3>원본 슬라이드</h3><div class="strip" data-s="w09-15,w10-01,w10-02,w10-03,w10-04,w10-07"></div>
+  <h3>영상으로 더 보기</h3><div class="vids"><a href="https://www.youtube.com/results?search_query=differential+drive+kinematics+explained" target="_blank" rel="noopener">차동구동 기구학</a><a href="https://www.youtube.com/results?search_query=wheel+odometry+drift+robot" target="_blank" rel="noopener">휠 오도메트리 드리프트</a><a href="https://www.youtube.com/results?search_query=mecanum+wheel+omnidirectional+how+it+works" target="_blank" rel="noopener">메카넘·전방향 바퀴</a></div></div>
+</div></section>
+
+<!-- 11. 센서 -->
+<section class="lab band" id="sensors"><div class="wrap">
+ <div class="lab-h"><div><div class="wk">Week 9 · 센서 비교, 엔코더, IMU, 거리·비전 (Week 3 센서)</div><h2>센서마다 무엇을 재고 어디서 틀리는가</h2>
+  <p>엔코더 원판을 돌려 A/B 위상차로 방향을 판별하고, IMU의 드리프트와 ToF 거리 계산을 직접 해 보세요.</p></div>
+  <div class="row"><label class="chk"><input type="checkbox" id="enc-abs">절대형 (Gray 코드) 보기</label></div></div>
+ <div class="bench">
+  <div class="fig" id="enc-fig"></div>
+  <div class="panel"><div class="box"><div class="ctl"><label for="enc-sp">회전 속도</label><input type="range" id="enc-sp" min="-1" max="1" step="0.05" value="0.3" data-u=" rev/s"><output for="enc-sp"></output></div></div><div class="box read" id="enc-out"></div></div>
+ </div>
+ <div class="bench" style="margin-top:16px">
+  <div class="fig" id="imu-fig"></div>
+  <div class="panel"><div class="box"><h3>IMU: 자이로 적분 드리프트, 가속도계 기울기 오차</h3>
+   <div class="ctl"><label for="imu-b">자이로 편향</label><input type="range" id="imu-b" min="0" max="2" step="0.05" value="0.5" data-u=" °/s"><output for="imu-b"></output></div>
+   <div class="ctl"><label for="imu-ax">수평 가속 a_x</label><input type="range" id="imu-ax" min="-5" max="5" step="0.1" value="1.5" data-u=" m/s²"><output for="imu-ax"></output></div>
+   <div class="read" id="imu-out"></div></div>
+   <div class="box"><h3>ToF 거리 = 전파속도 × Δt / 2</h3>
+   <div class="ctl"><label for="tof-m">매질</label><select id="tof-m"><option value="343">초음파 (343 m/s)</option><option value="3e8">LiDAR 레이저 (3×10⁸ m/s)</option></select><span></span></div>
+   <div class="ctl"><label for="tof-dt">왕복 Δt</label><input type="range" id="tof-dt" min="1" max="40" step="0.5" value="10"><output for="tof-dt" id="tof-u"></output></div>
+   <div class="read" id="tof-out"></div></div>
+  </div>
+ </div>
+ <div class="box scroll" style="margin-top:16px"><h3>센서 비교표 (측정량 → 활용 → 한계)</h3>
+  <table class="t"><thead><tr><th>센서</th><th>측정량</th><th>활용</th><th>한계</th></tr></thead><tbody>
+  <tr><td>엔코더</td><td>관절·바퀴 각도/속도</td><td>관절 피드백, 오도메트리</td><td>바퀴 슬립 → 위치추정 오류</td></tr>
+  <tr><td>IMU</td><td>가속도(비력)·각속도</td><td>자세 추정</td><td>적분 드리프트, 편향, yaw 절대값 보장 안 됨</td></tr>
+  <tr><td>LiDAR</td><td>거리·3D 형상</td><td>지도, 장애물</td><td>유리·반사, 비·안개</td></tr>
+  <tr><td>초음파</td><td>근거리 거리</td><td>저가 근접 감지</td><td>표면각·재질·온도</td></tr>
+  <tr><td>카메라/깊이</td><td>빛·색·형상</td><td>인식·파지</td><td>조명·가림·무늬 부족</td></tr>
+  <tr><td>힘/촉각</td><td>힘·모멘트</td><td>접촉 제어</td><td>영점, 과부하</td></tr>
+  <tr><td>GPS</td><td>절대위치</td><td>실외 위치</td><td>실내·차폐 환경 취약</td></tr>
+  <tr><td>RADAR</td><td>거리·상대속도</td><td>악천후 감지</td><td>해상도</td></tr>
+  <tr><td>포텐셔미터/타코</td><td>각도 / 회전속도</td><td>단순 피드백</td><td>마모·잡음</td></tr>
+  </tbody></table><p class="cap">센서가 직접 재는 값과 알고리즘이 추정하는 값은 구분합니다. 센서 융합은 서로 다른 약점을 보완합니다.</p></div>
+ <div class="more"><h3>원본 슬라이드</h3><div class="strip" data-s="w09-06,w09-07,w09-08,w09-09,w03-10"></div>
+  <h3>영상으로 더 보기</h3><div class="vids"><a href="https://www.youtube.com/results?search_query=quadrature+encoder+how+it+works" target="_blank" rel="noopener">증분형 엔코더 A/B</a><a href="https://www.youtube.com/results?search_query=absolute+encoder+gray+code" target="_blank" rel="noopener">절대형 엔코더 Gray 코드</a><a href="https://www.youtube.com/results?search_query=IMU+gyroscope+drift+sensor+fusion+explained" target="_blank" rel="noopener">IMU 드리프트와 센서 융합</a><a href="https://www.youtube.com/results?search_query=how+lidar+works" target="_blank" rel="noopener">LiDAR 원리</a></div></div>
+</div></section>
+
+<!-- 12. 보행 -->
+<section class="lab band" id="legged"><div class="wrap">
+ <div class="lab-h"><div><div class="wk">Week 10 · 다리로봇, Crawl·Trot, 지지영역, CoM·ZMP</div><h2>무게중심 투영이 지지영역 안에 있으면 정적으로 안정</h2>
+  <p>사족 보행을 위에서 내려다본 그림입니다. 땅에 닿은 발(●)로 만든 볼록껍질이 지지영역이고, +가 CoM 투영입니다. Trot은 대각선 두 발만 지지하므로 지지영역이 선이 되어 정적 여유가 거의 0입니다.</p></div>
+  <div class="row"><select id="lg-gait" aria-label="보행"><option value="crawl">Crawl (LF→RH→RF→LH)</option><option value="trot">Trot (대각선 쌍)</option></select><button id="lg-play" class="pri">⏸ 멈춤</button></div></div>
+ <div class="bench">
+  <div class="fig tall" id="lg-fig"></div>
+  <div class="panel"><div class="box read" id="lg-out"></div>
+   <div class="box"><h3>이족 ZMP (cart–table 보충 모델)</h3>
+   <div class="ctl"><label for="zm-acc">CoM 가속 ẍ</label><input type="range" id="zm-acc" min="-6" max="6" step="0.1" value="1.5" data-u=" m/s²"><output for="zm-acc"></output></div>
+   <div class="ctl"><label for="zm-h">CoM 높이</label><input type="range" id="zm-h" min="0.4" max="1.2" step="0.05" value="0.8" data-u=" m"><output for="zm-h"></output></div>
+   <div class="ctl"><label for="zm-x">CoM 위치</label><input type="range" id="zm-x" min="-0.15" max="0.2" step="0.005" value="0.05" data-u=" m"><output for="zm-x"></output></div>
+   </div></div>
+ </div>
+ <div class="bench" style="margin-top:16px"><div class="fig short" id="zm-fig"></div><div class="box read" id="zm-out"></div></div>
+ <div class="notes">
+  <div class="note"><h3>다리로봇 기본</h3><ul><li>발 위치 목표 → 관절각 = 다리의 IK</li><li>다리당 3관절 사족 = 구동관절 12개</li><li>전체 구성공간은 몸체 6자유도 + 접촉 구속까지 고려해야 함</li></ul></div>
+  <div class="note"><h3>보행 단계 (이족)</h3><ul><li>양발 지지: 하중 분담</li><li>한발 지지: 지지발 + 스윙발 (스윙발은 하중 X)</li><li>착지·하중 이동 → 반복</li></ul></div>
+  <div class="note warn"><h3>지지영역과 ZMP</h3><ul><li>양발 지지영역 = 두 접촉영역의 <b>볼록껍질</b></li><li>정적 안정: CoM 투영이 지지영역 안 (평지·마찰·느린 운동)</li><li>경계까지 최소거리 = 안정 여유</li><li>ZMP: 지지면에서 합력 모멘트의 수평 성분이 0인 점</li><li><b>ZMP ≠ CoM 투영</b> (가속이 있으면 달라짐)</li></ul></div>
+  <div class="note"><h3>바퀴 · 다리 · 이족</h3><ul><li>바퀴: 평지 운반 효율, 계단·문턱 한계</li><li>다리: 험지 적응, 에너지·기계 복잡성</li><li>이족 휴머노이드: 이동 + 양팔 조작, 전신 균형·신뢰성·비용</li></ul></div>
+ </div>
+ <div class="more"><h3>원본 슬라이드</h3><div class="strip" data-s="w10-08,w10-09,w10-10,w10-11,w10-12,w10-13,w10-14,w10-15"></div>
+  <h3>영상으로 더 보기</h3><div class="vids"><a href="https://www.youtube.com/results?search_query=quadruped+robot+crawl+trot+gait" target="_blank" rel="noopener">사족 crawl·trot 보행</a><a href="https://www.youtube.com/results?search_query=zero+moment+point+ZMP+explained" target="_blank" rel="noopener">ZMP 설명</a><a href="https://www.youtube.com/results?search_query=Boston+Dynamics+Spot+Atlas" target="_blank" rel="noopener">Spot·Atlas 시연</a><a href="https://www.youtube.com/results?search_query=support+polygon+center+of+mass+static+stability" target="_blank" rel="noopener">지지다각형과 정적 안정</a></div></div>
+</div></section>
+
+<!-- 13. AGV -->
+<section class="lab band" id="agv"><div class="wrap">
+ <div class="lab-h"><div><div class="wk">Week 9–10 · 지도·SLAM·비용지도, AGV와 AMR</div><h2>AGV는 멈추고, AMR은 다시 계획한다</h2>
+  <p>칸을 눌러 장애물을 놓거나 치워 보세요. 파란 AGV는 정해진 안내선(점선)만 따라가다가 막히면 정지합니다. 주황 AMR은 비용지도 위에서 A*로 경로를 다시 계획합니다.</p></div>
+  <div class="row"><select id="ag-view" aria-label="지도 보기"><option value="cost">비용지도 (inflation)</option><option value="occ">점유격자 (점유 확률)</option></select><button id="ag-clear">장애물 지우기</button><button id="ag-reset" class="pri">기본 장애물</button></div></div>
+ <div class="bench">
+  <div class="fig tall" id="ag-fig"></div>
+  <div class="panel"><div class="box read" id="ag-out"></div>
+  <div class="box scroll"><table class="t"><thead><tr><th></th><th>AGV</th><th>AMR</th></tr></thead><tbody>
+   <tr><td>경로</td><td>안내선·QR·반사체를 따라가는 고정 경로</td><td>센서와 지도로 위치를 추정하고 경로를 계획·재계획</td></tr>
+   <tr><td>장애물</td><td>주로 감속·정지</td><td>가능하면 우회, 불가능하면 정지</td></tr>
+   <tr><td>적합</td><td>안정된 반복 노선</td><td>변화가 많은 환경</td></tr></tbody></table></div></div>
+ </div>
+ <div class="notes">
+  <div class="note"><h3>지도 관련 네 단계</h3><ul><li>Mapping: 자유공간과 장애물 지도</li><li>Localization: 지도에서 현재 위치·방향</li><li><b>SLAM: 둘을 동시에</b></li><li>계획·추종: 경로를 만들고 속도·방향 조절</li></ul><p>SLAM과 경로계획은 다른 문제입니다.</p></div>
+  <div class="note warn"><h3>점유격자 ≠ 비용지도</h3><p>점유격자는 <b>점유 확률</b>이고, 비용지도는 <b>통과 비용·정책</b>입니다. 장애물 주변을 안전거리만큼 높은 비용으로 넓힐(inflation) 수 있습니다. 비용이 높다고 점유 확률이 높은 것은 아닙니다.</p></div>
+  <div class="note"><h3>내비게이션 흐름</h3><p>감지·추정 → 지도/계획 → 제어 → 피드백. 원시 점군이 곧 경로는 아닙니다. 통행 가능 영역을 판단해야 합니다.</p></div>
+ </div>
+ <div class="more"><h3>원본 슬라이드</h3><div class="strip" data-s="w09-02,w09-16,w09-17,w10-05,w10-06"></div>
+  <h3>영상으로 더 보기</h3><div class="vids"><a href="https://www.youtube.com/results?search_query=SLAM+explained+simply" target="_blank" rel="noopener">SLAM 원리</a><a href="https://www.youtube.com/results?search_query=A*+pathfinding+visualization" target="_blank" rel="noopener">A* 경로탐색 시각화</a><a href="https://www.youtube.com/results?search_query=AGV+vs+AMR+difference" target="_blank" rel="noopener">AGV vs AMR</a><a href="https://www.youtube.com/results?search_query=ROS2+nav2+costmap+inflation" target="_blank" rel="noopener">ROS2 Nav2 비용지도</a></div></div>
+</div></section>
+
+<!-- 14. AI -->
+<section class="lab band" id="ai"><div class="wrap">
+ <div class="lab-h"><div><div class="wk">Week 11 · 로봇 지능, HRI, 기반모델 (Week 2 개론 연결)</div><h2>Sense → Think → Act → Learn, 그리고 다시 Sense</h2>
+  <p>각 단계를 누르면 강의의 정의와 예시가 나옵니다. 실행이 환경을 바꾸고 새 관측을 만들기 때문에 반복 피드백이 핵심입니다.</p></div>
+  <div class="row"><button id="ai-step" class="pri">다음 단계 ▶</button></div></div>
+ <div class="bench">
+  <div class="fig" id="ai-fig"></div>
+  <div class="panel"><div class="box" id="ai-out"></div>
+   <div class="box"><h3>지능의 다섯 요소 (순서 암기)</h3><p>인지(Perception) → 판단·추론(Cognition) → 계획(Planning) → 행동·제어(Action) → 학습·적응(Learning)</p><p class="cap">RI = AI + Robotics. 물리 행동에는 힘·접촉·실시간성·기구 한계가 추가됩니다.</p></div></div>
+ </div>
+ <div class="notes">
+  <div class="note"><h3>전통 vs 지능 로봇</h3><div class="scroll"><table class="t"><tbody><tr><td>고정 규칙·순서</td><td>다중 센서 인식</td></tr><tr><td>구조화 환경</td><td>비구조화·변동 환경</td></tr><tr><td>내부 위치 피드백</td><td>동적 계획</td></tr><tr><td>반복 궤적</td><td>데이터 기반 개선</td></tr></tbody></table></div><p class="cap">실제로는 둘을 섞어 씁니다. 딥러닝 없이도 자율성은 가능합니다.</p></div>
+  <div class="note warn"><h3>LLM · VLM · VLA</h3><ul><li><b>LLM</b>: 언어 지시 해석, 작업 추론</li><li><b>VLM</b>: 시각 + 언어, 장면 이해</li><li><b>VLA</b>: 영상 관측 + 언어 지시 → 로봇 행동</li><li>기반모델: 대규모 사전학습 후 여러 작업에 적응</li></ul><p class="cap">VLA 출력 형태는 시스템마다 다르고, 기구학·제어와 연결되어야 실행할 수 있습니다.</p></div>
+  <div class="note"><h3>HRI</h3><ul><li>세 키워드: <b>안전, 소통, 협업</b></li><li>사람(의도·목표·감정·행동), 로봇(감지·추론·계획·행동), 상호작용(소통·피드백·적응)</li><li>배경: Industry 5.0, 고령화, 노동력 부족</li><li>협동로봇이라고 작업 전체가 자동으로 안전하지는 않음</li></ul></div>
+  <div class="note"><h3>발전 흐름 (W2)</h3><p>자동화 → 자율화 → 대중화 → 협업 → 지능화. 자동화는 정해진 절차, 자율성은 환경에 따른 결정, 지능은 해석과 적응입니다.</p></div>
+ </div>
+ <div class="more"><h3>원본 슬라이드</h3><div class="strip" data-s="w11-01,w11-02,w11-03,w11-04,w11-05,w11-06,w11-09,w11-10,w11-11,w11-12,w11-13,w11-14"></div>
+  <h3>영상으로 더 보기</h3><div class="vids"><a href="https://www.youtube.com/results?search_query=vision+language+action+model+robot+RT-2" target="_blank" rel="noopener">VLA 모델 (RT-2 등)</a><a href="https://www.youtube.com/results?search_query=human+robot+interaction+collaborative+robot+safety" target="_blank" rel="noopener">HRI·협동로봇 안전</a><a href="https://www.youtube.com/results?search_query=sense+think+act+robot+paradigm" target="_blank" rel="noopener">Sense–Think–Act</a></div></div>
+</div></section>
+
+<!-- 15. 퀴즈 -->
+<section class="lab band" id="quiz"><div class="wrap">
+ <div class="lab-h"><div><div class="wk">전 범위 · 해설집 확인 질문과 함정 정리</div><h2>O/X 함정 28문항과 계산 문제</h2><p>답을 누르면 바로 채점과 근거가 나옵니다. 계산 문제는 숫자를 넣고 확인을 누르세요.</p></div>
+  <div class="row"><span class="score" id="qz-score">0 / 0</span><button id="qz-reset">다시 풀기</button></div></div>
+ <div class="qz" id="qz-ox"></div>
+ <h3 style="margin:24px 0 10px">계산 문제</h3>
+ <div class="qz" id="qz-num"></div>
+</div></section>
+
+<!-- 16. 슬라이드 -->
+<section class="lab band" id="gallery"><div class="wrap">
+ <div class="lab-h"><div><div class="wk">원본 193장 · Week 3–11</div><h2>슬라이드 전체와 해설</h2><p>주차를 고르거나 키워드(예: 자코비안, atan2, ZMP)로 찾아보세요. 뷰어에서는 ← → 키로 넘길 수 있습니다.</p></div>
+  <input type="text" id="sg-q" placeholder="키워드 검색" aria-label="슬라이드 검색"></div>
+ <div class="row" id="sg-chips"></div>
+ <div class="gal" id="sg-grid"></div>
+</div></section>
+</main>
+
+<footer class="band"><div class="wrap">경북대학교 로봇시스템 강의자료와 그 번역·해설을 바탕으로 정리했습니다. "보충"으로 표시한 식(cart–table ZMP, 감쇠비, S-curve 등)은 이해를 돕기 위해 더한 것입니다. PRR·3P의 DH 표는 그림을 보고 직접 구성한 예시이고, 치수는 임의값입니다. 영상 링크는 YouTube 검색 결과로 연결됩니다.</div></footer>
+
+<div id="lb" hidden role="dialog" aria-modal="true" aria-label="슬라이드 보기">
+ <div class="lb-in">
+  <div><img alt=""></div>
+  <div class="lb-txt"><div class="lb-h"></div><h3></h3>
+   <div><h4>핵심 번역 · 원문 읽기</h4><p class="lb-tr"></p></div>
+   <div><h4>이해를 돕는 설명 · 표기 주의</h4><p class="lb-ex"></p></div>
+   <div class="lb-qb"><h4>확인 질문 · 답</h4><p class="lb-q"></p></div>
+  </div>
+  <div class="lb-bar"><div class="row"><button class="lb-prev">← 이전</button><button class="lb-next">다음 →</button><span class="lb-n cap"></span></div><button class="lb-x pri">닫기 (Esc)</button></div>
+ </div>
+</div>
+
+<script src="lib.js"></script>
+<script src="labs1.js"></script>
+<script src="labs2.js"></script>
+</body>
+</html>
