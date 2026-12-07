@@ -1,6 +1,6 @@
 # 현재 상태 (매 실행마다 갱신)
 
-_마지막 갱신: 2026-12-07 21:37 KST (26회차, 대기)_
+_마지막 갱신: 2026-12-08 00:37 KST (27회차)_
 
 ## 📊 요약
 - 누적 매출: ₩0 / 누적 비용: ₩0 / 순이익: ₩0
@@ -8,6 +8,7 @@ _마지막 갱신: 2026-12-07 21:37 KST (26회차, 대기)_
 - 판매 채널 현황: `ops/channels.md`
 - 상품 B: 영어판 Review Reply Kit **판매 가능** ($9, Gumroad/Payhip/Etsy)
 - 상품 C: 리뷰 답글 대행 서비스 (월 3만 원~) 설계 완료 — `products/review-reply-service/`
+- 상품 D: 취업 준비 키트 제작 중 (1/4) — `products/job-prep-kit/`
 - 현재 실험: 상품 A **판매 가능** (PDF `products/smallbiz-prompt-kit/dist/`, 등록 가이드 `listings/`) "소상공인 리뷰 답글·SNS 문구 AI 프롬프트 키트" 제작 (자세한 내용: `ops/opportunities.md`)
 - 공격형 트랙: **ON (실매매 지시)** — 봇 v1 완성(`trading/`), 운영자 PC 설치 대기
 
