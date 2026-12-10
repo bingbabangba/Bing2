@@ -5,6 +5,7 @@ const R = path.join(__dirname, '..', 'products');
 const covers = [
   { out: 'smallbiz-prompt-kit/dist/cover', lang: 'ko', big: '리뷰 답글,<br>1분이면 끝', small: '사장님 AI 문구 키트', chips: ['리뷰 답글', '악성 리뷰 대응', '인스타', '네이버 플레이스', '업종별 예시'] },
   { out: 'review-reply-kit-en/dist/cover', lang: 'en', big: 'Reply to every review<br>in 60 seconds', small: 'AI Prompt Kit for Small Business Owners', chips: ['Google', 'Yelp', 'TripAdvisor', 'Fake reviews', 'Social posts'] },
+  { out: 'job-prep-kit/dist/cover', lang: 'ko', big: '자소서·면접,<br>내 경험으로 쓰기', small: '취업 준비 AI 프롬프트 키트', chips: ['자기소개서', '모의 면접', '이력서', '기업 분석', '지어내지 않는 AI'] },
 ];
 const html = (c, w, h) => `<!DOCTYPE html><html><meta charset="utf-8"><style>
 body{margin:0;width:${w}px;height:${h}px;box-sizing:border-box;padding:${w > h ? '70px 90px' : '50px'};background:linear-gradient(135deg,#fff7ef,#fde2c8);
