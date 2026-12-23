@@ -1,0 +1,8 @@
+# Isaac Sim 이 이미 블러를 렌더링한 영상(blur/images)을 추가 합성 없이 평가할 때 사용.
+model: yolo11n.pt
+imgsz: 640
+hfov_deg: 90.0
+seed: 0
+gait: {}
+levels:
+  - {name: as_is, exposure_ms: 0, severity: 1.0}
