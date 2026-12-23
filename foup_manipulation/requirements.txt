@@ -1,0 +1,4 @@
+# MuJoCo CPU 검증용 (Isaac Lab 의존성은 포함하지 않음)
+mujoco>=3.3,<5
+numpy>=1.24
+pytest>=7
