@@ -1,0 +1,4 @@
+# MuJoCo CPU 쪽(동작 확인·소규모 실험)에 필요한 패키지
+mujoco>=3.2
+gymnasium>=1.0
+numpy>=1.26
