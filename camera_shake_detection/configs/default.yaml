@@ -1,0 +1,21 @@
+# 블러 강도 레벨 정의.
+# exposure_ms: 카메라 노출 시간. 길수록 같은 흔들림에서 블러가 길어진다.
+# severity:    보행 흔들림 배율 (1.0 = 사람 보통 걸음 가정, 2~3 = 흔들림 큰 휴머노이드 가정).
+# 같은 이미지는 모든 레벨에서 같은 보행 위상(시각)을 써서 레벨 간 비교가 짝지어지게 한다.
+
+model: yolo11n.pt          # 첫 실행 시 자동 다운로드 (약 5.6 MB)
+imgsz: 640
+hfov_deg: 90.0             # 머리 카메라 수평 화각 가정
+seed: 0
+gait:                      # shake/gait_motion.py 의 GaitParams 기본값 덮어쓰기
+  step_freq_hz: 1.8
+
+levels:
+  - {name: sharp,      exposure_ms: 0,  severity: 1.0}
+  - {name: exp4ms,     exposure_ms: 4,  severity: 1.0}
+  - {name: exp10ms,    exposure_ms: 10, severity: 1.0}
+  - {name: exp20ms,    exposure_ms: 20, severity: 1.0}
+  - {name: exp33ms,    exposure_ms: 33, severity: 1.0}
+  - {name: exp33ms_x2, exposure_ms: 33, severity: 2.0}
+  - {name: exp33ms_x3, exposure_ms: 33, severity: 3.0}
+  - {name: exp33ms_x5, exposure_ms: 33, severity: 5.0}

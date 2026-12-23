@@ -1,0 +1,7 @@
+# CPU 로도 동작. GPU 가 있으면 PyTorch 를 CUDA 빌드로 설치하면 됨.
+ultralytics>=8.3
+opencv-python-headless>=4.8
+numpy>=1.24
+pyyaml>=6.0
+matplotlib>=3.7
+pytest>=7.0
