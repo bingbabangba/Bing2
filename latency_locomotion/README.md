@@ -7,7 +7,8 @@
 - 지형: 평지(`flat`), 계단(`stairs`), 낮은 턱 장애물(`obstacles`)
 - 두 갈래
   1. **MuJoCo CPU** (이 폴더 루트): 지연 모델 검증, 소규모 실험, 평가 파이프라인. 노트북·클라우드에서도 돎.
-  2. **Isaac Lab GPU** (`isaaclab/`): 본 학습(PPO, 수천 개 병렬 환경). 데스크톱 GPU에서 실행. **미검증 초안.**
+  2. **Isaac Lab GPU** (`isaaclab/`): 본 학습(PPO, 수천 개 병렬 환경)용. **미검증 초안.**
+     현재 데스크톱(RTX 3050 6GB)은 Isaac Sim 최소 사양에 못 미쳐서, Jetson Thor나 클라우드 GPU에서 돌리는 것을 전제로 합니다. 아래 "실행 장비" 참고.
 
 ## 연구 질문과 지연 모델
 
@@ -70,6 +71,8 @@ bash scripts/smoke_test.sh         # 시험 + 짧은 학습 + 짧은 평가
 
 `스모크 테스트 완료`가 나오면 설치가 끝난 것입니다. (4코어 CPU에서 약 15초)
 
+Windows(PowerShell)에서는 `bash`가 없을 수 있으니 `scripts/smoke_test.sh` 안의 `python ...` 다섯 줄을 차례로 실행하면 됩니다. `fetch_assets.py`에는 [Git for Windows](https://git-scm.com/download/win)가 필요합니다.
+
 ## 사용법
 
 ### 학습 (CPU, ARS)
@@ -111,17 +114,36 @@ obs, reward, terminated, truncated, info = env.step(env.action_space.sample())
 print(info["perception_age_s"], info["success"], info["fell"])
 ```
 
-## 데스크톱 GPU에서 본 학습 (Isaac Lab)
+## 실행 장비
+
+| 장비 | 사양 (2026-12-23 확인) | 이 폴더에서 할 일 |
+|---|---|---|
+| 데스크톱 (Windows) | RTX 3050 VRAM 6GB, RAM 16GB | MuJoCo CPU 실험·평가 (지금 바로 가능) |
+| Jetson Thor | JetPack 7.2.1, CUDA 13.2, 통합 메모리 122GB | GPU 본 학습 후보 (경로는 별도 조사 중) |
+
+**데스크톱에서 Isaac Lab을 권하지 않는 이유.** Isaac Sim 공식 최소 사양은 RTX 4080, VRAM 16GB, RAM 32GB입니다
+([Isaac Sim 요구 사양](https://docs.isaacsim.omniverse.nvidia.com/latest/installation/requirements.html)).
+NVIDIA 포럼에서도 VRAM 6GB GPU는 Isaac Sim 5.x가 시작 단계에서 GPU 메모리 할당에 실패한 사례가 있습니다
+([포럼 글](https://forums.developer.nvidia.com/t/isaac-sim-5-x-and-4-5-wont-run-on-quadro-rtx-3000-6-gb-vram-recommended-path-for-internship/372141)).
+RTX 3050 6GB와 RAM 16GB는 둘 다 최소 사양 아래라, 병렬 환경 수를 줄여도 렌더러가 뜨지 않을 가능성이 높습니다.
+
+**데스크톱에서 할 수 있는 것**
+- MuJoCo CPU 쪽 전체 (학습·평가·지연 스윕). RAM 16GB면 `--workers 4` 그대로 충분합니다.
+- (선택, 미검증) GPU 학습을 데스크톱에서 꼭 해야 한다면 [mjlab](https://github.com/mujocolab/mjlab) (MuJoCo Warp 기반, Isaac Lab과 비슷한 설정 방식)이 후보입니다.
+  공식 문서는 Linux를 권장하므로 Windows에서는 WSL2 Ubuntu가 필요하고, VRAM 6GB에 맞는 병렬 환경 수는 직접 재 봐야 합니다(`--env.scene.num-envs 256`부터 늘려 보기).
+  지연 관측 항목(`isaaclab/latency_tasks/delayed_height_scan.py`)은 설정 방식이 비슷해 옮길 수 있지만 아직 옮기지 않았습니다.
+
+## GPU 본 학습 (Isaac Lab, Thor 또는 클라우드 GPU)
 
 > ⚠ `isaaclab/` 코드는 GPU가 없는 클라우드에서 작성해 **아직 한 번도 실행하지 않았습니다.**
 > 지연 인덱스 계산은 numpy로 따로 대조해 확인했지만, Isaac Lab API와 맞물리는 부분은 첫 실행에서 오류가 날 수 있습니다. 오류 메시지를 공유해 주시면 고치겠습니다.
 
-**가정한 값 (확인 필요)**
+**가정한 값**
 
-| 항목 | 가정 | 다르면 |
+| 항목 | 가정 | 비고 |
 |---|---|---|
-| GPU | NVIDIA RTX 계열, VRAM 12GB 이상 | 8GB면 `--num_envs 1024~2048` |
-| OS | Ubuntu 22.04 또는 Windows 11 | Isaac Sim 지원 목록 확인 |
+| 장비 | Jetson Thor 또는 VRAM 16GB 이상 클라우드 GPU | Thor에서 Isaac Lab을 돌리는 방법은 별도 작업에서 조사 중 |
+| 병렬 환경 수 | 4096 (아래 명령 예시) | 메모리가 부족하면 `--num_envs 2048` 또는 `1024`로 줄이기 |
 | Isaac Lab | 2.x 계열 (모듈 이름 `isaaclab`, `isaaclab_tasks`) | 3.0 이상이면 경로가 바뀌었을 수 있음 |
 
 1. Isaac Sim과 Isaac Lab은 [공식 설치 문서](https://isaac-sim.github.io/IsaacLab/main/source/setup/installation/index.html)를 따라 설치합니다. 버전 조합이 자주 바뀌므로 문서의 표를 기준으로 하세요.
@@ -148,7 +170,7 @@ Isaac Lab 쪽 지연은 정책 스텝(기본 20 ms) 해상도로 들어갑니다
 
 ## 다음 단계 제안
 
-1. 데스크톱에서 Isaac Lab 기준선 + 지연 작업 첫 실행 (GPU 모델·VRAM 알려 주시면 `num_envs` 등 맞춤)
+1. Thor(또는 클라우드 GPU)에서 Isaac Lab 기준선 + 지연 작업 첫 실행. 데스크톱 GPU로 학습하려면 지연 관측 항목을 mjlab으로 옮기기
 2. Isaac Lab 정책을 지연 조건별로 평가해 성공률을 집계하는 스크립트
 3. 학습된 정책을 MuJoCo로 옮겨 교차 검증 (sim-to-sim)
 4. 지연 보상 기법 비교: 지연 무작위화, 지연 값 관측 추가, 상태 예측기
