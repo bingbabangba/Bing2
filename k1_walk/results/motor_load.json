@@ -115,39 +115,39 @@
  },
  "ppo 0.5": {
   "hip_pitch": {
-   "peak_Nm": 27.3,
-   "rms_Nm": 7.5,
-   "peak_rad_s": 8.2,
+   "peak_Nm": 11.1,
+   "rms_Nm": 3.7,
+   "peak_rad_s": 4.6,
    "over_envelope_pct": 0.0
   },
   "hip_roll": {
-   "peak_Nm": 20.0,
-   "rms_Nm": 7.4,
-   "peak_rad_s": 2.4,
+   "peak_Nm": 15.2,
+   "rms_Nm": 5.8,
+   "peak_rad_s": 1.7,
    "over_envelope_pct": 0.0
   },
   "hip_yaw": {
-   "peak_Nm": 14.4,
-   "rms_Nm": 3.1,
-   "peak_rad_s": 4.9,
+   "peak_Nm": 15.0,
+   "rms_Nm": 4.1,
+   "peak_rad_s": 8.5,
    "over_envelope_pct": 0.0
   },
   "knee_pitch": {
-   "peak_Nm": 35.0,
-   "rms_Nm": 17.8,
-   "peak_rad_s": 13.1,
-   "over_envelope_pct": 2.99
+   "peak_Nm": 27.1,
+   "rms_Nm": 10.9,
+   "peak_rad_s": 7.2,
+   "over_envelope_pct": 0.0
   },
   "ankle_pitch": {
-   "peak_Nm": 24.0,
-   "rms_Nm": 11.7,
-   "peak_rad_s": 5.9,
+   "peak_Nm": 21.7,
+   "rms_Nm": 8.5,
+   "peak_rad_s": 7.5,
    "over_envelope_pct": 0.0
   },
   "ankle_roll": {
-   "peak_Nm": 13.9,
-   "rms_Nm": 5.2,
-   "peak_rad_s": 6.6,
+   "peak_Nm": 15.0,
+   "rms_Nm": 7.4,
+   "peak_rad_s": 6.9,
    "over_envelope_pct": 0.0
   }
  },
