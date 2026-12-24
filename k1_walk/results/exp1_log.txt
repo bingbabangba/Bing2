@@ -1,0 +1,39 @@
+track {'cmd': [0, 0, 0], 'fell': False, 'fall_t': None, 'vx': -0.00021796153165422563, 'vy': 0.003993956130802196, 'yaw_rate': -0.14894420612508313, 'dist': 0.006579005084795455}
+track {'cmd': [0.3, 0, 0], 'fell': False, 'fall_t': None, 'vx': 0.1945765988702431, 'vy': -0.002950726368548565, 'yaw_rate': 0.0009733497583289593, 'dist': 2.2709177869132495}
+track {'cmd': [0.6, 0, 0], 'fell': False, 'fall_t': None, 'vx': 0.552492519904667, 'vy': 0.0017747903878099873, 'yaw_rate': -0.08733152819722673, 'dist': 6.423352272132692}
+track {'cmd': [1.0, 0, 0], 'fell': False, 'fall_t': None, 'vx': 0.9595123131517266, 'vy': -0.0011104310158180427, 'yaw_rate': 0.0029004499012109186, 'dist': 11.067260363850384}
+track {'cmd': [1.4, 0, 0], 'fell': False, 'fall_t': None, 'vx': 1.3137499889007838, 'vy': 0.0008938075554604134, 'yaw_rate': 0.004212893630423191, 'dist': 13.229992781782036}
+track {'cmd': [-0.3, 0, 0], 'fell': False, 'fall_t': None, 'vx': -0.24795209637329668, 'vy': -0.027969041195766063, 'yaw_rate': 0.06160995082991316, 'dist': 2.7385326319727863}
+track {'cmd': [0, 0.3, 0], 'fell': False, 'fall_t': None, 'vx': -0.006075497414937239, 'vy': 0.3139123386221546, 'yaw_rate': 0.0263578939406644, 'dist': 3.5602607461704627}
+track {'cmd': [0, 0, 1.0], 'fell': False, 'fall_t': None, 'vx': -0.040583164048432256, 'vy': 0.02763675629557759, 'yaw_rate': 0.8892771251254123, 'dist': 0.2678865020488189}
+track {'cmd': [0.5, 0, 0.5], 'fell': False, 'fall_t': None, 'vx': 0.45640973645965666, 'vy': -0.018405037632253124, 'yaw_rate': 0.6189648488804657, 'dist': 0.43461765163396254}
+nominal {'cmd': [0.5, 0.0, 0.0], 'fell': False, 'fall_t': None, 'vx': 0.41987805769674225, 'vy': 0.008757674549689487, 'yaw_rate': -0.1194571891532824, 'dist': 4.97580071610697}
+friction_0.25 {'cmd': [0.5, 0.0, 0.0], 'fell': False, 'fall_t': None, 'vx': 0.4058377149873202, 'vy': 0.01645002655917096, 'yaw_rate': -0.10469359763394873, 'dist': 4.802121587821514}
+friction_1.0 {'cmd': [0.5, 0.0, 0.0], 'fell': False, 'fall_t': None, 'vx': 0.41987805769674225, 'vy': 0.008757674549689487, 'yaw_rate': -0.1194571891532824, 'dist': 4.97580071610697}
+payload_+1.5kg {'cmd': [0.5, 0.0, 0.0], 'fell': False, 'fall_t': None, 'vx': 0.41620920157191077, 'vy': 0.005620051319581287, 'yaw_rate': -0.12506105630565495, 'dist': 4.926642657653643}
+payload_+3kg {'cmd': [0.5, 0.0, 0.0], 'fell': False, 'fall_t': None, 'vx': 0.4203824524390108, 'vy': -0.008432317799842796, 'yaw_rate': -0.12670591587345514, 'dist': 4.959488281118791}
+kp_x0.8 {'cmd': [0.5, 0.0, 0.0], 'fell': False, 'fall_t': None, 'vx': 0.38660814758425943, 'vy': -0.029780553476551685, 'yaw_rate': -0.1364670434437278, 'dist': 4.568198254302806}
+kp_x1.2 {'cmd': [0.5, 0.0, 0.0], 'fell': False, 'fall_t': None, 'vx': 0.46894744399471217, 'vy': 0.010572546832082079, 'yaw_rate': -0.0925023823145323, 'dist': 5.513927244612568}
+latency_20ms {'cmd': [0.5, 0.0, 0.0], 'fell': False, 'fall_t': None, 'vx': 0.4138283794449816, 'vy': 0.0008410795772802357, 'yaw_rate': -0.12378067188948358, 'dist': 4.933613429816635}
+latency_40ms {'cmd': [0.5, 0.0, 0.0], 'fell': False, 'fall_t': None, 'vx': 0.41116171684374486, 'vy': 0.009216496480136395, 'yaw_rate': 0.11945700622818228, 'dist': 4.973825410603028}
+latency_60ms {'cmd': [0.5, 0.0, 0.0], 'fell': False, 'fall_t': None, 'vx': 0.4479672035578015, 'vy': 0.004355433936776544, 'yaw_rate': 0.08715264320193507, 'dist': 5.296601897005283}
+
+Falling detected, stopping policy for safety. You can disable safety fallback by setting K1LocomotionPolicyCfg.enable_safety_fallback to False.
+latency_100ms {'cmd': [0.5, 0.0, 0.0], 'fell': True, 'fall_t': 2.22, 'vx': 1.2413895097400724, 'vy': 0.2556733252836604, 'yaw_rate': -2.4035216708576073, 'dist': 1.7903496731263966}
+push forward 20N x0.1s -> OK
+push forward 40N x0.1s -> OK
+push forward 60N x0.1s -> OK
+push forward 80N x0.1s -> OK
+push forward 100N x0.1s -> OK
+push forward 130N x0.1s -> OK
+push forward 160N x0.1s -> OK
+push forward 200N x0.1s -> OK
+push lateral 20N x0.1s -> OK
+push lateral 40N x0.1s -> OK
+push lateral 60N x0.1s -> OK
+push lateral 80N x0.1s -> OK
+push lateral 100N x0.1s -> OK
+push lateral 130N x0.1s -> OK
+push lateral 160N x0.1s -> OK
+push lateral 200N x0.1s -> OK
+saved /home/user/Bing2/k1_walk/exp1_official_policy/../results/exp1_official.json
