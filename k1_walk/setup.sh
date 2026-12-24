@@ -1,14 +1,13 @@
 #!/usr/bin/env bash
-# Sets up external Booster repos + Python venv for all experiments (CPU only).
+# External Booster repos + Python venv for all simulation experiments (CPU only, Linux).
 set -e
 ROOT="$(cd "$(dirname "$0")" && pwd)"
-EXT="${EXT:-$ROOT/ext}"
-VENV="${VENV:-$ROOT/.venv}"
-mkdir -p "$EXT"
-for r in booster_assets booster_deploy booster_gym booster_train booster_robotics_sdk; do
-  [ -d "$EXT/$r" ] || git clone --depth 1 "https://github.com/BoosterRobotics/$r.git" "$EXT/$r"
+mkdir -p "$ROOT/ext"
+for r in booster_assets booster_deploy; do
+  [ -d "$ROOT/ext/$r" ] || git clone --depth 1 "https://github.com/BoosterRobotics/$r.git" "$ROOT/ext/$r"
 done
-python3 -m venv "$VENV"
-"$VENV/bin/pip" install -q mujoco numpy scipy pyyaml onnxruntime "torch==2.8.0" cma
-"$VENV/bin/pip" install -q -e "$EXT/booster_assets"
-echo "export K1_EXT=$EXT; source $VENV/bin/activate"
+python3 -m venv "$ROOT/.venv"
+# torch is pinned: torch 2.16 no longer has torch.jit.script, which booster_deploy needs
+"$ROOT/.venv/bin/pip" install -q "mujoco==4.2.0" numpy scipy pyyaml onnxruntime "torch==2.8.0" cma pillow
+"$ROOT/.venv/bin/pip" install -q -e "$ROOT/ext/booster_assets"
+echo "Done. Next: source $ROOT/.venv/bin/activate"

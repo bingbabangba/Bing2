@@ -272,6 +272,32 @@ def run(vx=0.2, n_steps=16, t_ss=0.35, t_ds=0.1, swing_h=0.04, step_width=0.19,
     return res, log
 
 
+def plan_joint_trajectory(vx, n_steps, t_ss, t_ds, swing_h, zmp_y_scale, com_h,
+                          step_width=0.19, ctrl_dt=0.01):
+    """Joint trajectory of run() without feedback (feedback only adds hip offsets online)."""
+    sim = K1Sim()
+    ik = LegIK(sim.m)
+    lf0, rf0, base0 = sim.d.xpos[sim.lfoot].copy(), sim.d.xpos[sim.rfoot].copy(), sim.d.qpos[:3].copy()
+    h = lf0[2]
+    base = base0 - np.array([0, 0, com_h])
+    q, _ = ik.solve(base, np.array([lf0[0], step_width / 2, h]), np.array([rf0[0], -step_width / 2, h]), DEFAULT_POS)
+    com = ik.com()
+    off = com[:2] - base[:2]
+    pc = PreviewController(ctrl_dt, com[2])
+    zmp, L, R, _ = build_trajectories(ctrl_dt, n_steps, vx * (t_ss + t_ds), step_width, t_ss, t_ds, swing_h)
+    cx, cy = pc.run(zmp[:, 0] + com[0], com[0]), pc.run(zmp[:, 1] * zmp_y_scale, com[1])
+    out = [q.copy()]
+    for k in range(len(zmp)):
+        ref = np.array([cx[k, 0], cy[k, 0]])
+        xy = ref - off
+        for _ in range(2):
+            q, _ = ik.solve(np.array([*xy, base[2]]), np.array([L[k, 0] + lf0[0], L[k, 1], h + L[k, 2]]),
+                            np.array([R[k, 0] + rf0[0], R[k, 1], h + R[k, 2]]), q, iters=8)
+            xy = xy + (ref - ik.com()[:2])
+        out.append(q.copy())
+    return np.array(out)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--vx", type=float, default=0.2)

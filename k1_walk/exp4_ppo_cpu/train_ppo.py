@@ -100,6 +100,7 @@ def train(args):
         b_obs = torch.zeros(T, N, env.obs_dim)
         b_act = torch.zeros(T, N, NA)
         b_logp = torch.zeros(T, N)
+        b_mu = torch.zeros(T, N, NA)
         b_val = torch.zeros(T + 1, N)
         b_rew = torch.zeros(T, N)
         b_done = torch.zeros(T, N)
@@ -113,6 +114,7 @@ def train(args):
                 a = dist.sample()
                 b_obs[t], b_act[t] = obs, a
                 b_logp[t] = dist.log_prob(a).sum(-1)
+                b_mu[t] = dist.mean
                 b_val[t] = ac.critic(on).squeeze(-1)
                 o2, r, d, info = env.step(a.numpy().astype(np.float64))
                 r_t = torch.from_numpy(r)
@@ -144,6 +146,8 @@ def train(args):
         fo = b_obs.reshape(-1, env.obs_dim)
         fa = b_act.reshape(-1, NA)
         flp = b_logp.reshape(-1)
+        fmu = b_mu.reshape(-1, NA)
+        old_std = ac.log_std.detach().exp().clone()
         fadv = adv.reshape(-1)
         fadv = (fadv - fadv.mean()) / (fadv.std() + 1e-8)
         fret = ret.reshape(-1)
@@ -173,13 +177,16 @@ def train(args):
                 nn.utils.clip_grad_norm_(ac.parameters(), 1.0)
                 opt.step()
                 with torch.no_grad():
-                    kl = (flp[idx] - logp).mean().abs().item()
+                    # analytic Gaussian KL(old || new), as in rsl_rl
+                    std = dist.stddev
+                    kl = (torch.log(std / old_std) + (old_std ** 2 + (fmu[idx] - dist.mean) ** 2)
+                          / (2 * std ** 2) - 0.5).sum(-1).mean().item()
                     kl_mean += kl / (args.epochs * args.minibatches)
                     # adaptive LR (rsl_rl style)
                     if kl > 0.02:
-                        lr = max(1e-5, lr / 1.5)
+                        lr = max(1e-4, lr / 1.5)
                     elif kl < 0.005:
-                        lr = min(1e-2, lr * 1.5)
+                        lr = min(2e-3, lr * 1.5)
                     for g in opt.param_groups:
                         g["lr"] = lr
         with torch.no_grad():

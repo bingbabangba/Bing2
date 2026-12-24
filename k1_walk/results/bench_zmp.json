@@ -1,0 +1,112 @@
+{
+ "walk_cmd": [
+  0.2,
+  0,
+  0
+ ],
+ "seeds": 10,
+ "tracking": {},
+ "robustness": {
+  "nominal": {
+   "success": 0.6,
+   "vx": 0.247,
+   "vy": -0.003,
+   "wz": -0.0,
+   "foot_up": 0.056
+  },
+  "friction_0p5": {
+   "success": 0.5,
+   "vx": 0.209,
+   "vy": -0.0,
+   "wz": -0.027,
+   "foot_up": 0.064
+  },
+  "friction_0p25": {
+   "success": 0.8,
+   "vx": 0.185,
+   "vy": -0.004,
+   "wz": -0.009,
+   "foot_up": 0.055
+  },
+  "payload_3kg": {
+   "success": 0.0,
+   "vx": NaN,
+   "vy": NaN,
+   "wz": NaN,
+   "foot_up": NaN
+  },
+  "gain_x0p8": {
+   "success": 0.3,
+   "vx": 0.245,
+   "vy": -0.001,
+   "wz": -0.004,
+   "foot_up": 0.048
+  },
+  "gain_x1p2": {
+   "success": 0.2,
+   "vx": 0.207,
+   "vy": 0.001,
+   "wz": -0.032,
+   "foot_up": 0.07
+  },
+  "latency_20ms": {
+   "success": 0.5,
+   "vx": 0.247,
+   "vy": -0.003,
+   "wz": 0.006,
+   "foot_up": 0.054
+  },
+  "latency_40ms": {
+   "success": 0.3,
+   "vx": 0.249,
+   "vy": -0.001,
+   "wz": 0.003,
+   "foot_up": 0.051
+  },
+  "latency_60ms": {
+   "success": 0.6,
+   "vx": 0.241,
+   "vy": -0.002,
+   "wz": -0.003,
+   "foot_up": 0.055
+  },
+  "latency_100ms": {
+   "success": 0.5,
+   "vx": 0.234,
+   "vy": -0.001,
+   "wz": 0.01,
+   "foot_up": 0.055
+  },
+  "sensor_noise": {
+   "success": 0.1,
+   "vx": 0.25,
+   "vy": -0.006,
+   "wz": -0.001,
+   "foot_up": 0.05
+  }
+ },
+ "push": {
+  "forward": {
+   "levels": {
+    "20": 0.6,
+    "40": 0.5,
+    "60": 0.1
+   },
+   "max_N_80pct": 0
+  },
+  "backward": {
+   "levels": {
+    "20": 0.6,
+    "40": 0.4
+   },
+   "max_N_80pct": 0
+  },
+  "lateral": {
+   "levels": {
+    "20": 0.6,
+    "40": 0.4
+   },
+   "max_N_80pct": 0
+  }
+ }
+}

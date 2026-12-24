@@ -1,5 +1,6 @@
-k1_walk/ext/
-k1_walk/.venv/
+k1_walk/ext
+k1_walk/.venv
 __pycache__/
 *.pyc
+*.log
 k1_walk/exp4_ppo_cpu/runs/*/model_*.pt

@@ -26,19 +26,22 @@ DECIM = 4
 POLICY_DT = PHYS_DT * DECIM
 
 
-def build_model(kp_scale=1.0, kd_scale=1.0, friction=1.0, trunk_mass_add=0.0, com_shift=(0, 0, 0)):
+def build_model(kp_scale=1.0, kd_scale=1.0, friction=1.0, trunk_mass_add=0.0, com_shift=(0, 0, 0),
+                kp=KP, kd=KD):
     spec = mujoco.MjSpec.from_file(MJCF)
     spec.option.timestep = PHYS_DT
+    # implicitfast is REQUIRED: with Euler the light arm joints chatter at the substep
+    # rate (see common/check_chatter.py) and corrupt gyro observations and rewards.
+    spec.option.integrator = mujoco.mjtIntegrator.mjINT_IMPLICITFAST
     spec.option.iterations = 10
     spec.option.ls_iterations = 10
     for i, a in enumerate(spec.actuators):
-        kp = KP[i] * kp_scale
-        kd = KD[i] * kd_scale
+        kpi, kdi = kp[i] * kp_scale, kd[i] * kd_scale
         a.trntype = mujoco.mjtTrn.mjTRN_JOINT
         a.gaintype = mujoco.mjtGain.mjGAIN_FIXED
         a.biastype = mujoco.mjtBias.mjBIAS_AFFINE
-        a.gainprm = np.r_[kp, np.zeros(9)]
-        a.biasprm = np.r_[0.0, -kp, -kd, np.zeros(7)]
+        a.gainprm = np.r_[kpi, np.zeros(9)]
+        a.biasprm = np.r_[0.0, -kpi, -kdi, np.zeros(7)]
         a.forcelimited = 1
         a.forcerange = np.array([-EFFORT[i], EFFORT[i]])
         a.ctrllimited = 0
@@ -114,7 +117,6 @@ class K1VecEnv:
         d.qpos[2] = 1.0
         mujoco.mj_forward(self.m0, d)
         sole_z = min(d.site("left_sole").xpos[2], d.site("right_sole").xpos[2])
-        d.qpos[2] = 1.0 - sole_z + 0.038 + 0.002 - 0.038  # sole site at bottom of foot box ~0.038 below ankle
         d.qpos[2] = 1.0 - (sole_z - 0.005)
         mujoco.mj_forward(self.m0, d)
         self.base_h0 = d.qpos[2]
@@ -266,17 +268,17 @@ class K1VecEnv:
         des_contact[standing] = True
 
         t = {}
-        t["track_lin"] = 1.0 * np.exp(-np.sum((cmd[:, :2] - v_b[:, :2]) ** 2, 1) / 0.25)
-        t["track_ang"] = 0.5 * np.exp(-(cmd[:, 2] - w_b[:, 2]) ** 2 / 0.25)
+        t["track_lin"] = 1.5 * np.exp(-np.sum((cmd[:, :2] - v_b[:, :2]) ** 2, 1) / 0.1)
+        t["track_ang"] = 0.75 * np.exp(-(cmd[:, 2] - w_b[:, 2]) ** 2 / 0.25)
         t["lin_z"] = -1.0 * v_b[:, 2] ** 2
         t["ang_xy"] = -0.05 * np.sum(w_b[:, :2] ** 2, 1)
         t["orient"] = -5.0 * np.sum(g[:, :2] ** 2, 1)
         t["height"] = -20.0 * (qpos[:, 2] - (self.base_h0 - 0.02)) ** 2
         t["action_rate"] = -0.01 * np.sum((self.actions - self.last_actions) ** 2, 1)
         t["dof_vel"] = -1e-4 * np.sum(dqj[:, LEG_IDX] ** 2, 1)
-        t["contact"] = 0.25 * np.mean(contact == des_contact, 1)
+        t["contact"] = 1.0 * np.mean(contact == des_contact, 1)
         swing = ~des_contact
-        t["clearance"] = -10.0 * np.sum(swing * np.clip(0.06 - feet_z, 0, None) ** 2, 1) * (~standing)
+        t["clearance"] = -100.0 * np.sum(swing * np.clip(0.06 - feet_z, 0, None) ** 2, 1) * (~standing)
         t["slip"] = -0.1 * np.sum(contact * feet_vxy ** 2, 1)
         t["hip_dev"] = -0.5 * np.sum((qj[:, [11, 12, 17, 18]] - DEFAULT_POS[[11, 12, 17, 18]]) ** 2, 1)
         t["feet_dist"] = -2.0 * np.clip(0.17 - np.abs(quat_rotate_inv(quat, lpos - rpos)[:, 1]), 0, None)

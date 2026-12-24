@@ -13,7 +13,7 @@ import os
 import numpy as np
 import mujoco
 
-EXT = os.environ.get("K1_EXT", "/tmp/claude-0/s/485268019531/scratchpad/ext")
+EXT = os.environ.get("K1_EXT", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "ext"))
 MJCF = os.path.join(EXT, "booster_assets", "robots", "K1", "K1_22dof.xml")
 
 NJ = 22
