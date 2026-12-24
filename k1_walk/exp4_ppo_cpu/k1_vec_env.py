@@ -269,13 +269,15 @@ class K1VecEnv:
 
         t = {}
         t["track_lin"] = 1.5 * np.exp(-np.sum((cmd[:, :2] - v_b[:, :2]) ** 2, 1) / 0.1)
-        t["track_ang"] = 0.75 * np.exp(-(cmd[:, 2] - w_b[:, 2]) ** 2 / 0.25)
+        t["track_ang"] = 1.5 * np.exp(-(cmd[:, 2] - w_b[:, 2]) ** 2 / 0.25)
         t["lin_z"] = -1.0 * v_b[:, 2] ** 2
         t["ang_xy"] = -0.05 * np.sum(w_b[:, :2] ** 2, 1)
         t["orient"] = -5.0 * np.sum(g[:, :2] ** 2, 1)
         t["height"] = -20.0 * (qpos[:, 2] - (self.base_h0 - 0.02)) ** 2
         t["action_rate"] = -0.01 * np.sum((self.actions - self.last_actions) ** 2, 1)
         t["dof_vel"] = -1e-4 * np.sum(dqj[:, LEG_IDX] ** 2, 1)
+        # K1 motor envelope: keep leg joints well below the no-load speed (12-17 rad/s, knee 12.57)
+        t["speed_lim"] = -0.05 * np.sum(np.clip(np.abs(dqj[:, LEG_IDX]) - 7.0, 0, None) ** 2, 1)
         t["contact"] = 1.0 * np.mean(contact == des_contact, 1)
         swing = ~des_contact
         t["clearance"] = -100.0 * np.sum(swing * np.clip(0.06 - feet_z, 0, None) ** 2, 1) * (~standing)

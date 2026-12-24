@@ -1,8 +1,9 @@
 """booster_deploy task for the CPU-trained PPO policy (Exp4).
 
-Install:  cp -r k1_walk/deploy  <booster_deploy>/tasks/k1_ppo_cpu
-          cp k1_walk/exp4_ppo_cpu/runs/<run>/policy.pt <booster_deploy>/tasks/k1_ppo_cpu/policy.pt
-          (rename this file to __init__.py or import it from tasks/k1_ppo_cpu/__init__.py)
+Install (from the k1_walk folder; BD = your booster_deploy checkout):
+  mkdir -p $BD/tasks/k1_ppo_cpu
+  cp deploy/k1_ppo_cpu_task.py        $BD/tasks/k1_ppo_cpu/__init__.py
+  cp exp4_ppo_cpu/runs/main/policy.pt $BD/tasks/k1_ppo_cpu/policy.pt
 Run sim2sim: python scripts/deploy.py --task k1_ppo_cpu --mujoco
 Run robot  : python scripts/deploy.py --task k1_ppo_cpu --exit-mode damping
 

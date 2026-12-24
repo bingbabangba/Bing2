@@ -82,6 +82,10 @@ def train(args):
     os.makedirs(run_dir, exist_ok=True)
     env = K1VecEnv(num_envs=args.envs, nthread=args.threads, seed=args.seed)
     ac = ActorCritic(env.obs_dim, NA)
+    if args.resume:
+        ac.load_state_dict(torch.load(args.resume, weights_only=True)["ac"])
+        with torch.no_grad():
+            ac.log_std.clamp_(max=float(np.log(args.resume_std)))
     opt = torch.optim.Adam(ac.parameters(), lr=args.lr)
     T, N = args.horizon, env.N
     gamma, lam, clip = 0.99, 0.95, 0.2
@@ -237,5 +241,7 @@ if __name__ == "__main__":
     ap.add_argument("--lr", type=float, default=1e-3)
     ap.add_argument("--ent", type=float, default=0.005)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--resume", default=None, help="checkpoint (model_*.pt) to continue from")
+    ap.add_argument("--resume-std", type=float, default=0.4)
     ap.add_argument("--run", default="k1_ppo")
     train(ap.parse_args())
