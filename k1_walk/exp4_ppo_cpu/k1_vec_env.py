@@ -4,8 +4,9 @@
 - PD implemented *inside MuJoCo* as affine 'general' actuators (kp, kd), so the
   4 physics substeps of all envs run in one multithreaded C call.
 - Actions: 12 leg joints (arms/head held at default pose).
-- Domain randomization: friction, trunk mass/CoM, Kp/Kd scale, 0-1 step action
-  latency, random pushes (base velocity kicks), observation noise.
+- Domain randomization: friction, trunk mass/CoM, Kp/Kd scale, action latency
+  (uniform 0..max_delay_ms per episode, 5 ms resolution), random pushes (base
+  velocity kicks), observation noise.
 """
 from __future__ import annotations
 
@@ -79,12 +80,15 @@ def quat_rotate_inv(q, v):
 
 class K1VecEnv:
     def __init__(self, num_envs=256, nthread=4, seed=0, randomize=True, n_models=16,
-                 cmd_ranges=None, episode_s=20.0, push=True, latency=True):
+                 cmd_ranges=None, episode_s=20.0, push=True, max_delay_ms=60.0):
         self.N = num_envs
         self.rng = np.random.default_rng(seed)
         self.randomize = randomize
         self.push = push and randomize
-        self.latency = latency and randomize
+        # latency in physics substeps; the pending commands live in act_hist (newest first)
+        self.max_lag = int(round(max_delay_ms / 1000 / PHYS_DT)) if randomize else 0
+        self.lag_cap = self.max_lag  # train_ppo.py may ramp this up (curriculum)
+        self.H = -(-self.max_lag // DECIM) + 1
         self.cmd_ranges = cmd_ranges or dict(vx=(-0.4, 1.0), vy=(-0.3, 0.3), wz=(-1.0, 1.0))
         self.max_steps = int(episode_s / POLICY_DT)
         # a pool of randomized models; envs are assigned to models
@@ -127,12 +131,12 @@ class K1VecEnv:
         self.ctrl = np.tile(DEFAULT_POS, (self.N, 1))
         self.actions = np.zeros((self.N, NA))
         self.last_actions = np.zeros((self.N, NA))
-        self.prev_applied = np.zeros((self.N, NA))
+        self.act_hist = np.zeros((self.N, self.H, NA))
         self.cmd = np.zeros((self.N, 3))
         self.phase = np.zeros(self.N)
         self.gait_period = 0.6
         self.ep_len = np.zeros(self.N, dtype=np.int64)
-        self.delay = np.zeros(self.N, dtype=bool)
+        self.lag = np.zeros(self.N, dtype=np.int64)
         self.push_timer = self.rng.integers(150, 400, self.N)
         self.air_time = np.zeros((self.N, 2))
         self.last_contact = np.zeros((self.N, 2), dtype=bool)
@@ -166,14 +170,13 @@ class K1VecEnv:
         self.state[idx] = st
         self.actions[idx] = 0
         self.last_actions[idx] = 0
-        self.prev_applied[idx] = 0
+        self.act_hist[idx] = 0
         self.ep_len[idx] = 0
         self.phase[idx] = self.rng.random(len(idx))
         self.air_time[idx] = 0
         self.last_contact[idx] = True
         self.sample_cmd(idx)
-        if self.latency:
-            self.delay[idx] = self.rng.random(len(idx)) < 0.5
+        self.lag[idx] = self.rng.integers(0, self.lag_cap + 1, len(idx))
         self.sens[idx] = 0
 
     # ------------------------------------------------------------------
@@ -204,11 +207,11 @@ class K1VecEnv:
         actions = np.clip(actions, -10, 10)
         self.last_actions = self.actions.copy()
         self.actions = actions.copy()
-        applied = actions.copy()
-        if self.latency:
-            applied[self.delay] = self.prev_applied[self.delay]
-        self.prev_applied = actions.copy()
-        self.ctrl[:, LEG_IDX] = DEFAULT_POS[LEG_IDX] + 0.25 * applied
+        self.act_hist = np.concatenate([actions[:, None], self.act_hist[:, :-1]], 1)
+        # substep j of this policy step runs the command computed ceil((lag - j) / DECIM) steps ago
+        back = np.maximum(0, -((np.arange(DECIM)[None] - self.lag[:, None]) // DECIM))
+        ctrl = np.repeat(self.ctrl[:, None, :], DECIM, axis=1)
+        ctrl[:, :, LEG_IDX] += 0.25 * self.act_hist[np.arange(self.N)[:, None], back]
         # pushes: base velocity kick
         if self.push:
             self.push_timer -= 1
@@ -220,7 +223,7 @@ class K1VecEnv:
             self._st_out = np.zeros((self.N, DECIM, self.nstate))
             self._sd_out = np.zeros((self.N, DECIM, self.ns))
         self.roller.rollout(self.model_list, self.datas, np.ascontiguousarray(self.state),
-                            np.ascontiguousarray(np.repeat(self.ctrl[:, None, :], DECIM, axis=1)),
+                            np.ascontiguousarray(ctrl),
                             nstep=DECIM, skip_checks=True, state=self._st_out, sensordata=self._sd_out)
         self.state = self._st_out[:, -1].copy()
         self.sens = self._sd_out[:, -1].copy()

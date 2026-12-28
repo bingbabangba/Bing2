@@ -153,6 +153,8 @@ def episode(ctl, cmd, T=12.0, seed=0, friction=1.0, mass=0.0, gain=1.0, latency=
     ctl.reset()
     dec, lag = round(ctl.dt / DT), round(latency / DT)
     queue, vel, yaws, foot_up = [], [], [yaw_of(d.qpos[3:7])], [0.0, 0.0]
+    trunk_rate, leg_acc = [], []   # shaking: trunk roll/pitch rate, leg joint speed change per 20 ms
+    dq_prev = None
     t_push = 4.0 + rng.uniform(0, 1.0)
     p0 = d.qpos[:2].copy()
     fell = None
@@ -168,6 +170,10 @@ def episode(ctl, cmd, T=12.0, seed=0, friction=1.0, mass=0.0, gain=1.0, latency=
             yaws.append(yaw_of(d.qpos[3:7]))
             if t > 2:
                 vel.append((quat_to_mat(d.qpos[3:7]).T @ d.qvel[:3])[:2])
+                trunk_rate.append(d.qvel[3:5].copy())
+                if dq_prev is not None:
+                    leg_acc.append((d.qvel[16:28] - dq_prev) * (0.02 / ctl.dt))
+                dq_prev = d.qvel[16:28].copy()
             for i, nme in enumerate(("left_sole", "right_sole")):
                 foot_up[i] = max(foot_up[i], d.site(nme).xpos[2]) if t > 2 else 0.0
         while queue and queue[0][0] <= k:
@@ -182,7 +188,8 @@ def episode(ctl, cmd, T=12.0, seed=0, friction=1.0, mass=0.0, gain=1.0, latency=
             break
     v = np.mean(vel, 0) if vel else np.zeros(2)
     yaw = np.unwrap(yaws)
-    return dict(ok=fell is None, fell_t=fell, vx=float(v[0]), vy=float(v[1]),
+    rms = lambda x: float(np.sqrt(np.mean(np.square(x)))) if len(x) else float("nan")
+    return dict(trunk_rate=rms(trunk_rate), leg_acc=rms(leg_acc), ok=fell is None, fell_t=fell, vx=float(v[0]), vy=float(v[1]),
                 wz=float((yaw[-1] - yaw[0]) / (len(yaws) * ctl.dt)),
                 dist=float(np.linalg.norm(d.qpos[:2] - p0)), foot_up=min(foot_up))
 

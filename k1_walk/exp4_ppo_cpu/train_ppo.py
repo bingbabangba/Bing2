@@ -1,6 +1,8 @@
 """Exp4: PPO from scratch for K1 walking on CPU only (rsl_rl-style PPO).
 
 Usage: python train_ppo.py --minutes 120 --envs 1024 --run myrun
+Fine-tune a released policy (model_*.pt checkpoints are not in git) with 0-60 ms latency:
+  python train_ppo.py --warm runs/main/policy.pt --max-delay 60 --ramp 100 --run delay60
 Outputs: runs/<run>/{model_XXXX.pt, policy.pt (TorchScript), log.csv}
 """
 from __future__ import annotations
@@ -16,7 +18,7 @@ import torch.nn as nn
 
 from k1_vec_env import K1VecEnv, NA
 
-torch.set_num_threads(2)
+COLLECT_THREADS, UPDATE_THREADS = 2, 4
 
 
 class RunningNorm(nn.Module):
@@ -64,6 +66,22 @@ class ActorCritic(nn.Module):
         return torch.distributions.Normal(mu, self.log_std.exp().expand_as(mu))
 
 
+def load_exported(ac, path, std):
+    """Actor and observation scaling from an exported policy.pt. The critic is not in that
+    file, so it starts untrained: use --critic-warmup."""
+    pol = torch.jit.load(path)
+    ac.actor.load_state_dict({k[len("actor."):]: v for k, v in pol.state_dict().items() if k.startswith("actor.")})
+    # tracing froze (mean, std) into the graph as constants c0, c1: (obs - c0) / c1
+    const = pol.code_with_constants[1].const_mapping
+    with torch.no_grad():
+        ac.norm.mean.copy_(const["c0"])
+        ac.norm.var.copy_(const["c1"] ** 2 - ac.norm.eps)
+        ac.norm.count.fill_(1e7)
+        ac.log_std.fill_(float(np.log(std)))
+        x = ac.norm.mean + torch.randn(64, ac.norm.mean.numel()) * ac.norm.var.sqrt()
+        assert torch.allclose(DeployPolicy(ac)(x), pol(x), atol=1e-4), "exported policy not reproduced"
+
+
 class DeployPolicy(nn.Module):
     """obs -> action, with normalization baked in (for TorchScript export)."""
 
@@ -80,12 +98,16 @@ class DeployPolicy(nn.Module):
 def train(args):
     run_dir = os.path.join(os.path.dirname(__file__), "runs", args.run)
     os.makedirs(run_dir, exist_ok=True)
-    env = K1VecEnv(num_envs=args.envs, nthread=args.threads, seed=args.seed)
+    torch.manual_seed(args.seed)
+    env = K1VecEnv(num_envs=args.envs, nthread=args.threads, seed=args.seed, max_delay_ms=args.max_delay)
+    lag0 = min(4, env.max_lag)  # the ramp starts at 20 ms, what the first policy was trained on
     ac = ActorCritic(env.obs_dim, NA)
     if args.resume:
         ac.load_state_dict(torch.load(args.resume, weights_only=True)["ac"])
         with torch.no_grad():
             ac.log_std.clamp_(max=float(np.log(args.resume_std)))
+    if args.warm:
+        load_exported(ac, args.warm, args.resume_std)
     opt = torch.optim.Adam(ac.parameters(), lr=args.lr)
     T, N = args.horizon, env.N
     gamma, lam, clip = 0.99, 0.95, 0.2
@@ -101,6 +123,8 @@ def train(args):
     best = -1e9
     while time.time() - t_start < args.minutes * 60:
         it += 1
+        if args.ramp:
+            env.lag_cap = round(lag0 + (env.max_lag - lag0) * min(1.0, max(0, it - args.critic_warmup) / args.ramp))
         b_obs = torch.zeros(T, N, env.obs_dim)
         b_act = torch.zeros(T, N, NA)
         b_logp = torch.zeros(T, N)
@@ -110,6 +134,7 @@ def train(args):
         b_done = torch.zeros(T, N)
         terms_acc = {}
         t0 = time.time()
+        torch.set_num_threads(COLLECT_THREADS)  # the simulation threads need the cores here
         with torch.no_grad():
             for t in range(T):
                 ac.norm.update(obs)
@@ -147,6 +172,7 @@ def train(args):
             ret = adv + b_val[:T]
         t_collect = time.time() - t0
         # ---- update
+        torch.set_num_threads(UPDATE_THREADS)
         fo = b_obs.reshape(-1, env.obs_dim)
         fa = b_act.reshape(-1, NA)
         flp = b_logp.reshape(-1)
@@ -175,7 +201,7 @@ def train(args):
                 vc = fval[idx] + torch.clamp(v - fval[idx], -clip, clip)
                 vl = torch.max((v - fret[idx]) ** 2, (vc - fret[idx]) ** 2).mean()
                 ent = dist.entropy().sum(-1).mean()
-                loss = pl + 1.0 * vl - args.ent * ent
+                loss = vl if it <= args.critic_warmup else pl + 1.0 * vl - args.ent * ent
                 opt.zero_grad()
                 loss.backward()
                 nn.utils.clip_grad_norm_(ac.parameters(), 1.0)
@@ -187,7 +213,9 @@ def train(args):
                           / (2 * std ** 2) - 0.5).sum(-1).mean().item()
                     kl_mean += kl / (args.epochs * args.minibatches)
                     # adaptive LR (rsl_rl style)
-                    if kl > 0.02:
+                    if it <= args.critic_warmup:
+                        pass
+                    elif kl > 0.02:
                         lr = max(1e-4, lr / 1.5)
                     elif kl < 0.005:
                         lr = min(2e-3, lr * 1.5)
@@ -201,7 +229,7 @@ def train(args):
         row = dict(it=it, steps=total_steps, wall=round(time.time() - t_start, 1),
                    fps=int(T * N / (time.time() - t0)), collect_s=round(t_collect, 2),
                    ret=round(mean_ret, 3), ep_len=round(mean_len, 1), lr=f"{lr:.2e}", kl=round(kl_mean, 4),
-                   std=round(float(ac.log_std.exp().mean()), 3),
+                   std=round(ac.log_std.exp().mean().item(), 3), delay_cap_ms=env.lag_cap * 5,
                    **{k: round(v, 4) for k, v in terms_acc.items()})
         if logger is None:
             logger = csv.DictWriter(logf, fieldnames=list(row.keys()))
@@ -210,9 +238,10 @@ def train(args):
         logf.flush()
         if it % 10 == 0:
             print(row, flush=True)
-        if it % 100 == 0 or (mean_len > 0 and mean_ret > best and it % 20 == 0):
+        # "best" only counts once the full delay range is in use
+        if it % 100 == 0 or (mean_len > 0 and mean_ret > best and it % 20 == 0 and env.lag_cap == env.max_lag):
             torch.save(dict(ac=ac.state_dict(), it=it, steps=total_steps), os.path.join(run_dir, "model_last.pt"))
-            if mean_ret > best:
+            if mean_ret > best and env.lag_cap == env.max_lag:
                 best = mean_ret
                 torch.save(dict(ac=ac.state_dict(), it=it, steps=total_steps), os.path.join(run_dir, "model_best.pt"))
             export(ac, run_dir)
@@ -243,5 +272,9 @@ if __name__ == "__main__":
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--resume", default=None, help="checkpoint (model_*.pt) to continue from")
     ap.add_argument("--resume-std", type=float, default=0.4)
+    ap.add_argument("--warm", default=None, help="exported policy.pt to start the actor from")
+    ap.add_argument("--critic-warmup", type=int, default=0, help="iterations that train only the critic")
+    ap.add_argument("--max-delay", type=float, default=60, help="action latency range 0..X ms")
+    ap.add_argument("--ramp", type=int, default=0, help="iterations to ramp the latency range from 20 ms to X")
     ap.add_argument("--run", default="k1_ppo")
     train(ap.parse_args())
