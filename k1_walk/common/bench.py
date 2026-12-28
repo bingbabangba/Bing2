@@ -4,7 +4,8 @@ Plant: K1_22dof.xml, 2 ms steps, implicitfast integrator, joint PD with the meth
 gains, the same torque limits for everybody. Each condition is run with several seeds
 (random initial joint offsets, random push time -> random gait phase).
 
-Usage: python common/bench.py --method official|ppo|cpg|zmp [--seeds 10]
+Usage: python common/bench.py --method official|ppo|cpg|zmp [--seeds 10] [--procs 4]
+       [--policy other/policy.pt --out results/bench_other.json]   (PPO only)
 """
 from __future__ import annotations
 
@@ -198,8 +199,24 @@ def episode(ctl, cmd, T=12.0, seed=0, friction=1.0, mass=0.0, gain=1.0, latency=
                 dist=float(np.linalg.norm(d.qpos[:2] - p0)), foot_up=min(foot_up))
 
 
+_pool = _worker_ctl = None
+
+
+def _init(cls, args):
+    global _worker_ctl
+    _worker_ctl = cls(*args)
+
+
+def _one(job):
+    cmd, seed, kw = job
+    return episode(_worker_ctl, cmd, seed=seed, **kw)
+
+
 def many(ctl, cmd, seeds, **kw):
-    R = [episode(ctl, cmd, seed=s, **kw) for s in range(seeds)]
+    if _pool:
+        R = _pool.map(_one, [(cmd, s, kw) for s in range(seeds)], chunksize=1)
+    else:
+        R = [episode(ctl, cmd, seed=s, **kw) for s in range(seeds)]
     a = lambda k: round(float(np.mean([r[k] for r in R if r["ok"]] or [np.nan])), 3)
     return dict(success=sum(r["ok"] for r in R) / seeds, vx=a("vx"), vy=a("vy"), wz=a("wz"), foot_up=a("foot_up"))
 
@@ -238,6 +255,15 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--method", required=True, choices=["official", "ppo", "cpg", "zmp"])
     ap.add_argument("--seeds", type=int, default=10)
+    ap.add_argument("--procs", type=int, default=1)
+    ap.add_argument("--policy", help="policy.pt to test instead of runs/main (with --method ppo)")
+    ap.add_argument("--out")
     a = ap.parse_args()
-    R = bench(dict(official=Official, ppo=PPO, cpg=CPG, zmp=ZMP)[a.method](), a.seeds)
-    json.dump(R, open(os.path.join(ROOT, f"results/bench_{a.method}.json"), "w"), indent=1)
+    if a.policy and not (a.method == "ppo" and a.out):
+        ap.error("--policy needs --method ppo and --out, so the released results are not overwritten")
+    cls, cargs = dict(official=Official, ppo=PPO, cpg=CPG, zmp=ZMP)[a.method], ([a.policy] if a.policy else [])
+    if a.procs > 1:
+        from multiprocessing import get_context
+        _pool = get_context("spawn").Pool(a.procs, _init, (cls, cargs))
+    R = bench(cls(*cargs), a.seeds)
+    json.dump(R, open(a.out or os.path.join(ROOT, f"results/bench_{a.method}.json"), "w"), indent=1)

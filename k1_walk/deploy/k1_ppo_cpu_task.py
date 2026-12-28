@@ -3,7 +3,9 @@
 Install (from the k1_walk folder; BD = your booster_deploy checkout):
   mkdir -p $BD/tasks/k1_ppo_cpu
   cp deploy/k1_ppo_cpu_task.py        $BD/tasks/k1_ppo_cpu/__init__.py
-  cp exp4_ppo_cpu/runs/main/policy.pt $BD/tasks/k1_ppo_cpu/policy.pt
+  cp exp4_ppo_cpu/runs/delay60/policy.pt $BD/tasks/k1_ppo_cpu/policy.pt
+     (trained with 0-60 ms latency; runs/main is the earlier 0-20 ms policy, same inputs)
+Keep it at 0.5 m/s or below: at 1.0 m/s the knee briefly leaves the motor envelope in simulation.
 Run sim2sim: python scripts/deploy.py --task k1_ppo_cpu --mujoco
 Run robot  : python scripts/deploy.py --task k1_ppo_cpu --exit-mode damping
 
