@@ -3,7 +3,7 @@
 set -e
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 mkdir -p "$ROOT/ext"
-for r in booster_assets booster_deploy; do
+for r in booster_assets booster_deploy booster_train; do
   [ -d "$ROOT/ext/$r" ] || git clone --depth 1 "https://github.com/BoosterRobotics/$r.git" "$ROOT/ext/$r"
 done
 python3 -m venv "$ROOT/.venv"
