@@ -8,6 +8,6 @@ for r in booster_assets booster_deploy booster_train; do
 done
 python3 -m venv "$ROOT/.venv"
 # torch is pinned: torch 2.16 no longer has torch.jit.script, which booster_deploy needs
-"$ROOT/.venv/bin/pip" install -q "mujoco==4.2.0" numpy scipy pyyaml onnxruntime "torch==2.8.0" cma pillow
+"$ROOT/.venv/bin/pip" install -q "mujoco==4.2.0" numpy scipy pyyaml onnxruntime "torch==2.8.0" cma pillow imageio-ffmpeg
 "$ROOT/.venv/bin/pip" install -q -e "$ROOT/ext/booster_assets"
 echo "Done. Next: source $ROOT/.venv/bin/activate"

@@ -1,0 +1,287 @@
+{
+ "knee_bend": {
+  "latency_0ms": {
+   "success": 1.0,
+   "sway": 0.28,
+   "arm_speed": 0.05,
+   "drift": 2.74
+  },
+  "latency_40ms": {
+   "success": 1.0,
+   "sway": 1.59,
+   "arm_speed": 0.2,
+   "drift": 4.64
+  },
+  "latency_80ms": {
+   "success": 0.0
+  }
+ },
+ "weight_shift": {
+  "latency_0ms": {
+   "success": 1.0,
+   "sway": 0.4,
+   "arm_speed": 0.08,
+   "drift": 10.66
+  },
+  "latency_40ms": {
+   "success": 0.8,
+   "sway": 1.8,
+   "arm_speed": 0.45,
+   "drift": 12.17
+  },
+  "latency_80ms": {
+   "success": 0.0
+  }
+ },
+ "one_leg_lift": {
+  "latency_0ms": {
+   "success": 0.0
+  },
+  "latency_40ms": {
+   "success": 0.0
+  },
+  "latency_80ms": {
+   "success": 0.0
+  }
+ },
+ "wave": {
+  "latency_0ms": {
+   "success": 1.0,
+   "sway": 0.48,
+   "arm_speed": 3.01,
+   "hand": 3.83,
+   "reach": 3.78,
+   "drift": 3.69
+  },
+  "latency_40ms": {
+   "success": 1.0,
+   "sway": 0.5,
+   "arm_speed": 3.01,
+   "hand": 5.03,
+   "reach": 5.34,
+   "drift": 3.52
+  },
+  "latency_80ms": {
+   "success": 1.0,
+   "sway": 0.56,
+   "arm_speed": 3.01,
+   "hand": 6.17,
+   "reach": 7.34,
+   "drift": 3.52
+  }
+ },
+ "point": {
+  "latency_0ms": {
+   "success": 1.0,
+   "sway": 0.52,
+   "arm_speed": 2.76,
+   "hand": 2.66,
+   "reach": 4.65,
+   "drift": 3.86
+  },
+  "latency_40ms": {
+   "success": 1.0,
+   "sway": 0.53,
+   "arm_speed": 2.77,
+   "hand": 2.75,
+   "reach": 5.99,
+   "drift": 3.51
+  },
+  "latency_80ms": {
+   "success": 1.0,
+   "sway": 0.6,
+   "arm_speed": 2.77,
+   "hand": 2.88,
+   "reach": 7.94,
+   "drift": 3.49
+  }
+ },
+ "look": {
+  "latency_0ms": {
+   "success": 1.0,
+   "sway": 0.54,
+   "arm_speed": 2.76,
+   "hand": 0.78,
+   "reach": 0.78,
+   "drift": 3.64
+  },
+  "latency_40ms": {
+   "success": 1.0,
+   "sway": 0.56,
+   "arm_speed": 2.77,
+   "hand": 0.78,
+   "reach": 0.79,
+   "drift": 3.52
+  },
+  "latency_80ms": {
+   "success": 1.0,
+   "sway": 0.63,
+   "arm_speed": 2.77,
+   "hand": 0.78,
+   "reach": 0.79,
+   "drift": 3.52
+  }
+ },
+ "guard": {
+  "latency_0ms": {
+   "success": 1.0,
+   "sway": 0.51,
+   "arm_speed": 3.87,
+   "hand": 1.21,
+   "reach": 3.33,
+   "drift": 4.05
+  },
+  "latency_40ms": {
+   "success": 1.0,
+   "sway": 0.53,
+   "arm_speed": 3.87,
+   "hand": 1.32,
+   "reach": 4.62,
+   "drift": 3.6
+  },
+  "latency_80ms": {
+   "success": 1.0,
+   "sway": 0.6,
+   "arm_speed": 3.87,
+   "hand": 1.48,
+   "reach": 6.44,
+   "drift": 3.58
+  }
+ },
+ "jab": {
+  "latency_0ms": {
+   "success": 1.0,
+   "sway": 0.47,
+   "arm_speed": 4.38,
+   "hand": 2.9,
+   "reach": 4.41,
+   "drift": 4.05
+  },
+  "latency_40ms": {
+   "success": 1.0,
+   "sway": 0.49,
+   "arm_speed": 4.38,
+   "hand": 3.68,
+   "reach": 6.24,
+   "drift": 3.6
+  },
+  "latency_80ms": {
+   "success": 1.0,
+   "sway": 0.56,
+   "arm_speed": 4.38,
+   "hand": 4.45,
+   "reach": 8.22,
+   "drift": 3.58
+  }
+ },
+ "one_two_hook": {
+  "latency_0ms": {
+   "success": 1.0,
+   "sway": 0.52,
+   "arm_speed": 5.11,
+   "hand": 4.24,
+   "reach": 7.25,
+   "drift": 4.05
+  },
+  "latency_40ms": {
+   "success": 1.0,
+   "sway": 0.53,
+   "arm_speed": 5.11,
+   "hand": 5.51,
+   "reach": 10.24,
+   "drift": 3.6
+  },
+  "latency_80ms": {
+   "success": 1.0,
+   "sway": 0.61,
+   "arm_speed": 5.11,
+   "hand": 6.68,
+   "reach": 13.16,
+   "drift": 3.58
+  }
+ },
+ "wave_walking": {
+  "latency_0ms": {
+   "success": 1.0,
+   "sway": 0.61,
+   "arm_speed": 4.25,
+   "hand": 3.83,
+   "reach": 3.74,
+   "speed": 0.41
+  },
+  "latency_40ms": {
+   "success": 1.0,
+   "sway": 0.52,
+   "arm_speed": 3.78,
+   "hand": 5.04,
+   "reach": 5.34,
+   "speed": 0.42
+  },
+  "latency_80ms": {
+   "success": 1.0,
+   "sway": 1.11,
+   "arm_speed": 4.28,
+   "hand": 6.18,
+   "reach": 7.34,
+   "speed": 0.39
+  }
+ },
+ "jab_walking": {
+  "latency_0ms": {
+   "success": 1.0,
+   "sway": 0.57,
+   "arm_speed": 4.39,
+   "hand": 2.9,
+   "reach": 4.41,
+   "speed": 0.31
+  },
+  "latency_40ms": {
+   "success": 1.0,
+   "sway": 0.49,
+   "arm_speed": 4.39,
+   "hand": 3.68,
+   "reach": 6.24,
+   "speed": 0.32
+  },
+  "latency_80ms": {
+   "success": 1.0,
+   "sway": 0.89,
+   "arm_speed": 4.4,
+   "hand": 4.45,
+   "reach": 8.24,
+   "speed": 0.31
+  }
+ },
+ "guard_arms_seen": {
+  "latency_0ms": {
+   "success": 1.0,
+   "sway": 3.38,
+   "arm_speed": 3.92,
+   "hand": 1.18,
+   "reach": 3.26,
+   "drift": 267.64
+  },
+  "latency_40ms": {
+   "success": 0.0
+  },
+  "latency_80ms": {
+   "success": 0.0
+  }
+ },
+ "jab_arms_seen": {
+  "latency_0ms": {
+   "success": 1.0,
+   "sway": 3.47,
+   "arm_speed": 4.4,
+   "hand": 2.83,
+   "reach": 4.37,
+   "drift": 397.17
+  },
+  "latency_40ms": {
+   "success": 0.0
+  },
+  "latency_80ms": {
+   "success": 0.0
+  }
+ }
+}

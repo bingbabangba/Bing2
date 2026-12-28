@@ -124,6 +124,48 @@
 - 제자리 회전 때 발을 약 5 mm만 듭니다(공식 약 13 mm). 카펫이나 턱에서 걸릴 수 있습니다.
 - 학습은 시드 하나로만 했습니다. 다시 학습하면 수치가 달라질 수 있습니다.
 
+## 세부 동작 시험: 기초 동작, 복싱, 춤
+
+걷기 다음 단계로, 세부 동작이 지금 어디까지 되는지 시뮬레이션에서 확인했습니다. 조건마다 시드 10개입니다.
+
+![복싱: 왼쪽이 기준 동작, 오른쪽이 물리 시뮬레이션](results/k1_fight.png)
+
+영상: [복싱](results/k1_fight.mp4), [춤](results/k1_mj2.mp4), [기초 동작](results/basic_motions.mp4)
+
+**표 6. 기초 동작 성공률 (새 학습 없음, `common/basic_motions.py`)**
+
+| 동작 | 지연 0 ms | 40 ms | 80 ms |
+|---|---|---|---|
+| 무릎 굽히기 6 cm | 100% | 100% | 0% |
+| 체중 좌우로 옮기기 | 100% | 80% | 0% |
+| 한 발 들기 | 0% | 0% | 0% |
+| 손 흔들기, 가리키기, 고개 돌리기 | 100% | 100% | 100% |
+| 가드, 잽, 원투 훅 (서서) | 100% | 100% | 100% |
+| 걸으며 손 흔들기, 잽 | 100% | 100% | 100% |
+| 가드 (정책에 팔 각도를 보여 준 경우) | 100%, 2.7 m 걸어 나감 | 0% | 0% |
+
+- **팔 동작은 보행 정책 위에 바로 얹을 수 있습니다.** 단, 정책에는 팔이 기본 자세에 있는 것처럼 알려 줘야 합니다. 실제 팔 각도를 넣으면 정책이 균형을 잃습니다.
+- **다리 동작은 학습이 필요합니다.** 정해진 관절 궤적만 따라가는 방식은 지연에 약하고, 한 발 들기는 무게중심 위치, 고관절 토크, 지연을 16가지로 바꿔도 모두 넘어졌습니다.
+- 빠른 연타에서는 손이 목표에 10 cm쯤 못 미칩니다(지연 40 ms).
+
+**표 7. Booster 제공 복싱·춤 정책 (`common/motion_bench.py`)**
+
+| 조건 | 복싱 `k1_fight` | 춤 `k1_mj2` |
+|---|---|---|
+| 지연 0~40 ms | 100% | 100% |
+| 지연 60 ms | 70% | 100% |
+| 지연 80 ms | 0% | 30% |
+| 마찰 0.5, 관절 강성 -20% | 100% | 100% |
+| 옆으로 200 N 밀기 | 80% | 90% |
+| 모터 토크·속도 한계 적용 | 100% | 100% |
+| 손 / 발 위치 오차 (기본) | 2.7 / 5.5 cm | 1.4 / 3.9 cm |
+| 무릎 최고 속도 (기본) | 19.2 rad/s | 9.6 rad/s |
+
+- **춤이 복싱보다 실물에 가깝습니다.** 복싱은 발을 크게 들 때 무릎이 모터 무부하 속도(12.6 rad/s)를 넘고, 기준 동작이 관절 한계를 최대 24° 벗어납니다.
+- 두 정책 모두 실물에서 쓰기 전에 제어 지연을 재야 합니다. 복싱은 60 ms부터 넘어지기 시작합니다.
+
+이어서 할 일은 [THOR_PROMPT.md](THOR_PROMPT.md)에 있습니다.
+
 ## 방식별 정리
 
 | 방식 | 원리 | 준비 비용 | 판단 |
@@ -180,7 +222,7 @@ python autowalk.py --task k1_walk --exit prepare --i-have-a-harness --schedule "
 ## 한계
 
 - 경사 4°, 2 cm 요철, 푹신한 바닥까지만 시험했습니다. 계단, 문턱, 케이블은 시험하지 않았습니다.
-- 발목 병렬 구조와 백래시는 모델에 없습니다. 모터의 토크·속도 곡선은 결과를 사후 점검하는 데만 썼습니다.
+- 발목 병렬 구조와 백래시는 모델에 없습니다. 모터의 토크·속도 곡선은 보행에서는 결과를 사후 점검하는 데만 썼고, 복싱·춤에서만 시뮬레이터에 직접 넣어 시험했습니다.
 - K1 공식 매뉴얼과 관련 논문의 원문은 이 환경의 네트워크 제한으로 읽지 못했습니다. 모드 규칙은 SDK 헤더, `booster_deploy` 코드, 검색 결과 요약을 근거로 했습니다.
 
 ## 재현
@@ -209,11 +251,21 @@ cd exp5_finetune && python finetune.py --minutes 45 --run main
 python common/stability.py --part causes --methods official finetuned --seed0 100 --seeds 20
 ```
 
+기초 동작과 복싱·춤 시험은 다음과 같습니다.
+
+```bash
+python common/basic_motions.py
+```
+
+```bash
+python common/motion_bench.py
+```
+
 추가 학습 정책이나 자체 PPO 정책을 로봇 또는 가짜 로봇에서 쓰려면 `deploy/k1_walk_ft_task.py`, `deploy/k1_ppo_cpu_task.py` 맨 위의 설치 방법을 따르세요.
 
 ## 출처
 
-- [booster_deploy](https://github.com/BoosterRobotics/booster_deploy): 공식 K1 정책과 배포 코드. `exp5_finetune`의 정책은 이 저장소의 `k1_walk.pt`(Apache-2.0)를 수정한 것입니다
+- [booster_deploy](https://github.com/BoosterRobotics/booster_deploy): 공식 K1 정책(보행, 복싱, 춤)과 배포 코드. `exp5_finetune`의 정책은 이 저장소의 `k1_walk.pt`(Apache-2.0)를 수정한 것입니다
 - [booster_train](https://github.com/BoosterRobotics/booster_train): K1 모터 한계값, Isaac Lab 학습 코드
 - [booster_assets](https://github.com/BoosterRobotics/booster_assets): K1 모델
 - [booster_robotics_sdk](https://github.com/BoosterRobotics/booster_robotics_sdk): 로봇 모드 정의
