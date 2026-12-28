@@ -1,0 +1,206 @@
+{
+ "official": {
+  "none": {
+   "success": 1.0,
+   "sway": 1.43,
+   "roll": 1.35,
+   "pitch": 0.48,
+   "peak": 3.16,
+   "gyro": 15.84,
+   "impact": 1.96,
+   "vx": 0.4
+  },
+  "kd_x1p5": {
+   "success": 1.0,
+   "sway": 1.72,
+   "roll": 1.62,
+   "pitch": 0.55,
+   "peak": 3.64,
+   "gyro": 18.44,
+   "impact": 2.13,
+   "vx": 0.37
+  },
+  "kd_x2": {
+   "success": 1.0,
+   "sway": 1.91,
+   "roll": 1.82,
+   "pitch": 0.56,
+   "peak": 3.89,
+   "gyro": 20.16,
+   "impact": 2.08,
+   "vx": 0.34
+  },
+  "gain_x1p2": {
+   "success": 1.0,
+   "sway": 1.5,
+   "roll": 1.35,
+   "pitch": 0.65,
+   "peak": 3.08,
+   "gyro": 17.23,
+   "impact": 2.18,
+   "vx": 0.44
+  },
+  "lpf_0p3": {
+   "success": 1.0,
+   "sway": 1.53,
+   "roll": 1.42,
+   "pitch": 0.54,
+   "peak": 3.29,
+   "gyro": 16.35,
+   "impact": 1.92,
+   "vx": 0.39
+  },
+  "lpf_0p5": {
+   "success": 1.0,
+   "sway": 1.81,
+   "roll": 1.41,
+   "pitch": 0.97,
+   "peak": 3.9,
+   "gyro": 17.63,
+   "impact": 1.85,
+   "vx": 0.37
+  },
+  "start_stop ramp=0.0": {
+   "success": 1.0,
+   "sway": 1.48,
+   "roll": 1.18,
+   "pitch": 0.87,
+   "peak": 3.3,
+   "gyro": 14.67,
+   "impact": 2.0,
+   "vx": 0.28
+  },
+  "start_stop ramp=1.0": {
+   "success": 1.0,
+   "sway": 1.45,
+   "roll": 1.13,
+   "pitch": 0.9,
+   "peak": 3.28,
+   "gyro": 14.21,
+   "impact": 1.98,
+   "vx": 0.28
+  },
+  "start_stop ramp=0.5": {
+   "success": 1.0,
+   "sway": 1.49,
+   "roll": 1.15,
+   "pitch": 0.94,
+   "peak": 3.38,
+   "gyro": 14.39,
+   "impact": 2.1,
+   "vx": 0.27
+  },
+  "start_stop ramp=0.25": {
+   "success": 1.0,
+   "sway": 1.47,
+   "roll": 1.07,
+   "pitch": 1.01,
+   "peak": 3.18,
+   "gyro": 14.25,
+   "impact": 1.91,
+   "vx": 0.26
+  }
+ },
+ "ppo": {
+  "none": {
+   "success": 1.0,
+   "sway": 3.72,
+   "roll": 3.43,
+   "pitch": 1.44,
+   "peak": 5.86,
+   "gyro": 47.97,
+   "impact": 2.45,
+   "vx": 0.54
+  },
+  "kd_x1p5": {
+   "success": 1.0,
+   "sway": 3.72,
+   "roll": 3.45,
+   "pitch": 1.4,
+   "peak": 5.64,
+   "gyro": 45.67,
+   "impact": 2.16,
+   "vx": 0.47
+  },
+  "kd_x2": {
+   "success": 1.0,
+   "sway": 3.7,
+   "roll": 3.42,
+   "pitch": 1.41,
+   "peak": 5.67,
+   "gyro": 44.57,
+   "impact": 2.08,
+   "vx": 0.41
+  },
+  "gain_x1p2": {
+   "success": 1.0,
+   "sway": 3.94,
+   "roll": 3.67,
+   "pitch": 1.44,
+   "peak": 6.56,
+   "gyro": 51.3,
+   "impact": 2.33,
+   "vx": 0.58
+  },
+  "lpf_0p3": {
+   "success": 1.0,
+   "sway": 4.12,
+   "roll": 3.8,
+   "pitch": 1.58,
+   "peak": 6.58,
+   "gyro": 53.33,
+   "impact": 2.1,
+   "vx": 0.57
+  },
+  "lpf_0p5": {
+   "success": 0.7,
+   "sway": 4.43,
+   "roll": 4.04,
+   "pitch": 1.82,
+   "peak": 7.89,
+   "gyro": 58.15,
+   "impact": 2.04,
+   "vx": 0.54
+  },
+  "start_stop ramp=0.0": {
+   "success": 1.0,
+   "sway": 3.88,
+   "roll": 3.42,
+   "pitch": 1.82,
+   "peak": 6.37,
+   "gyro": 46.42,
+   "impact": 2.44,
+   "vx": 0.38
+  },
+  "start_stop ramp=1.0": {
+   "success": 1.0,
+   "sway": 3.84,
+   "roll": 3.47,
+   "pitch": 1.64,
+   "peak": 6.31,
+   "gyro": 45.92,
+   "impact": 2.41,
+   "vx": 0.38
+  },
+  "start_stop ramp=0.5": {
+   "success": 1.0,
+   "sway": 3.8,
+   "roll": 3.43,
+   "pitch": 1.64,
+   "peak": 6.06,
+   "gyro": 45.45,
+   "impact": 2.43,
+   "vx": 0.38
+  },
+  "start_stop ramp=0.25": {
+   "success": 1.0,
+   "sway": 3.76,
+   "roll": 3.42,
+   "pitch": 1.56,
+   "peak": 5.99,
+   "gyro": 44.99,
+   "impact": 2.44,
+   "vx": 0.37
+  }
+ }
+}

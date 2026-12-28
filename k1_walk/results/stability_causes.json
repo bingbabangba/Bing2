@@ -1,0 +1,608 @@
+{
+ "official": {
+  "nominal": {
+   "success": 1.0,
+   "sway": 0.88,
+   "roll": 0.8,
+   "pitch": 0.37,
+   "peak": 1.54,
+   "gyro": 12.81,
+   "impact": 1.88,
+   "vx": 0.45
+  },
+  "latency_40ms": {
+   "success": 1.0,
+   "sway": 1.62,
+   "roll": 1.59,
+   "pitch": 0.32,
+   "peak": 2.79,
+   "gyro": 17.46,
+   "impact": 2.23,
+   "vx": 0.43
+  },
+  "latency_60ms": {
+   "success": 1.0,
+   "sway": 3.31,
+   "roll": 1.95,
+   "pitch": 2.52,
+   "peak": 6.69,
+   "gyro": 30.61,
+   "impact": 1.96,
+   "vx": 0.46
+  },
+  "latency_80ms": {
+   "success": 1.0,
+   "sway": 6.52,
+   "roll": 3.64,
+   "pitch": 5.39,
+   "peak": 19.58,
+   "gyro": 63.37,
+   "impact": 2.5,
+   "vx": 0.39
+  },
+  "zero_err_1deg": {
+   "success": 1.0,
+   "sway": 0.83,
+   "roll": 0.75,
+   "pitch": 0.36,
+   "peak": 1.54,
+   "gyro": 12.62,
+   "impact": 1.9,
+   "vx": 0.45
+  },
+  "zero_err_3deg": {
+   "success": 1.0,
+   "sway": 0.76,
+   "roll": 0.64,
+   "pitch": 0.39,
+   "peak": 1.47,
+   "gyro": 13.16,
+   "impact": 2.2,
+   "vx": 0.46
+  },
+  "imu_tilt_2deg": {
+   "success": 1.0,
+   "sway": 0.9,
+   "roll": 0.81,
+   "pitch": 0.32,
+   "peak": 1.67,
+   "gyro": 14.38,
+   "impact": 2.03,
+   "vx": 0.43
+  },
+  "weak_joints_0p7": {
+   "success": 1.0,
+   "sway": 0.57,
+   "roll": 0.32,
+   "pitch": 0.48,
+   "peak": 1.19,
+   "gyro": 17.48,
+   "impact": 2.43,
+   "vx": 0.64
+  },
+  "sensor_noise": {
+   "success": 1.0,
+   "sway": 1.23,
+   "roll": 0.94,
+   "pitch": 0.8,
+   "peak": 2.72,
+   "gyro": 14.09,
+   "impact": 1.92,
+   "vx": 0.44
+  },
+  "slippery_0p25": {
+   "success": 1.0,
+   "sway": 0.94,
+   "roll": 0.86,
+   "pitch": 0.38,
+   "peak": 1.66,
+   "gyro": 13.33,
+   "impact": 1.9,
+   "vx": 0.45
+  },
+  "soft_floor": {
+   "success": 1.0,
+   "sway": 1.57,
+   "roll": 1.52,
+   "pitch": 0.4,
+   "peak": 2.86,
+   "gyro": 19.02,
+   "impact": 1.08,
+   "vx": 0.44
+  },
+  "uneven_1cm": {
+   "success": 1.0,
+   "sway": 0.96,
+   "roll": 0.83,
+   "pitch": 0.47,
+   "peak": 2.31,
+   "gyro": 13.86,
+   "impact": 2.04,
+   "vx": 0.45
+  },
+  "uneven_2cm": {
+   "success": 1.0,
+   "sway": 1.01,
+   "roll": 0.85,
+   "pitch": 0.54,
+   "peak": 2.6,
+   "gyro": 14.47,
+   "impact": 2.21,
+   "vx": 0.45
+  },
+  "downhill_4deg": {
+   "success": 1.0,
+   "sway": 1.39,
+   "roll": 1.3,
+   "pitch": 0.5,
+   "peak": 2.73,
+   "gyro": 18.26,
+   "impact": 2.0,
+   "vx": 0.46
+  },
+  "uphill_4deg": {
+   "success": 1.0,
+   "sway": 0.45,
+   "roll": 0.37,
+   "pitch": 0.26,
+   "peak": 0.96,
+   "gyro": 13.4,
+   "impact": 2.49,
+   "vx": 0.43
+  },
+  "realistic": {
+   "success": 1.0,
+   "sway": 1.39,
+   "roll": 1.28,
+   "pitch": 0.52,
+   "peak": 2.93,
+   "gyro": 15.95,
+   "impact": 2.04,
+   "vx": 0.41
+  }
+ },
+ "ppo": {
+  "nominal": {
+   "success": 1.0,
+   "sway": 3.45,
+   "roll": 3.12,
+   "pitch": 1.48,
+   "peak": 4.9,
+   "gyro": 42.92,
+   "impact": 2.57,
+   "vx": 0.57
+  },
+  "latency_40ms": {
+   "success": 1.0,
+   "sway": 4.5,
+   "roll": 4.27,
+   "pitch": 1.42,
+   "peak": 6.69,
+   "gyro": 56.39,
+   "impact": 1.73,
+   "vx": 0.57
+  },
+  "latency_60ms": {
+   "success": 0.0
+  },
+  "latency_80ms": {
+   "success": 0.0
+  },
+  "zero_err_1deg": {
+   "success": 1.0,
+   "sway": 3.44,
+   "roll": 3.11,
+   "pitch": 1.47,
+   "peak": 4.97,
+   "gyro": 43.27,
+   "impact": 2.55,
+   "vx": 0.56
+  },
+  "zero_err_3deg": {
+   "success": 1.0,
+   "sway": 3.43,
+   "roll": 3.07,
+   "pitch": 1.49,
+   "peak": 5.15,
+   "gyro": 43.57,
+   "impact": 2.43,
+   "vx": 0.55
+  },
+  "imu_tilt_2deg": {
+   "success": 1.0,
+   "sway": 3.46,
+   "roll": 3.19,
+   "pitch": 1.34,
+   "peak": 5.05,
+   "gyro": 42.61,
+   "impact": 1.84,
+   "vx": 0.55
+  },
+  "weak_joints_0p7": {
+   "success": 1.0,
+   "sway": 2.95,
+   "roll": 2.36,
+   "pitch": 1.77,
+   "peak": 4.3,
+   "gyro": 34.74,
+   "impact": 2.23,
+   "vx": 0.49
+  },
+  "sensor_noise": {
+   "success": 1.0,
+   "sway": 3.63,
+   "roll": 3.27,
+   "pitch": 1.58,
+   "peak": 6.61,
+   "gyro": 44.56,
+   "impact": 2.63,
+   "vx": 0.56
+  },
+  "slippery_0p25": {
+   "success": 1.0,
+   "sway": 3.19,
+   "roll": 2.93,
+   "pitch": 1.26,
+   "peak": 4.82,
+   "gyro": 43.27,
+   "impact": 2.32,
+   "vx": 0.58
+  },
+  "soft_floor": {
+   "success": 1.0,
+   "sway": 4.06,
+   "roll": 3.88,
+   "pitch": 1.17,
+   "peak": 5.95,
+   "gyro": 52.57,
+   "impact": 1.36,
+   "vx": 0.72
+  },
+  "uneven_1cm": {
+   "success": 1.0,
+   "sway": 3.57,
+   "roll": 3.18,
+   "pitch": 1.62,
+   "peak": 6.16,
+   "gyro": 44.78,
+   "impact": 2.75,
+   "vx": 0.57
+  },
+  "uneven_2cm": {
+   "success": 1.0,
+   "sway": 3.71,
+   "roll": 3.19,
+   "pitch": 1.89,
+   "peak": 7.07,
+   "gyro": 44.48,
+   "impact": 2.81,
+   "vx": 0.56
+  },
+  "downhill_4deg": {
+   "success": 1.0,
+   "sway": 3.74,
+   "roll": 3.48,
+   "pitch": 1.38,
+   "peak": 6.11,
+   "gyro": 50.75,
+   "impact": 2.31,
+   "vx": 0.82
+  },
+  "uphill_4deg": {
+   "success": 1.0,
+   "sway": 3.36,
+   "roll": 3.14,
+   "pitch": 1.21,
+   "peak": 5.04,
+   "gyro": 38.7,
+   "impact": 2.27,
+   "vx": 0.34
+  },
+  "realistic": {
+   "success": 1.0,
+   "sway": 3.72,
+   "roll": 3.43,
+   "pitch": 1.44,
+   "peak": 5.86,
+   "gyro": 47.97,
+   "impact": 2.45,
+   "vx": 0.54
+  }
+ },
+ "cpg": {
+  "nominal": {
+   "success": 1.0,
+   "sway": 0.76,
+   "roll": 0.54,
+   "pitch": 0.54,
+   "peak": 1.89,
+   "gyro": 17.78,
+   "impact": 1.59,
+   "vx": 0.33
+  },
+  "latency_40ms": {
+   "success": 1.0,
+   "sway": 1.16,
+   "roll": 0.61,
+   "pitch": 0.98,
+   "peak": 2.72,
+   "gyro": 30.0,
+   "impact": 1.63,
+   "vx": 0.32
+  },
+  "latency_60ms": {
+   "success": 1.0,
+   "sway": 1.45,
+   "roll": 0.65,
+   "pitch": 1.3,
+   "peak": 3.34,
+   "gyro": 39.26,
+   "impact": 1.64,
+   "vx": 0.3
+  },
+  "latency_80ms": {
+   "success": 1.0,
+   "sway": 1.31,
+   "roll": 0.68,
+   "pitch": 1.12,
+   "peak": 4.04,
+   "gyro": 31.21,
+   "impact": 1.57,
+   "vx": 0.3
+  },
+  "zero_err_1deg": {
+   "success": 1.0,
+   "sway": 0.9,
+   "roll": 0.62,
+   "pitch": 0.66,
+   "peak": 2.11,
+   "gyro": 20.06,
+   "impact": 1.64,
+   "vx": 0.31
+  },
+  "zero_err_3deg": {
+   "success": 0.7,
+   "sway": 1.34,
+   "roll": 0.71,
+   "pitch": 1.12,
+   "peak": 2.86,
+   "gyro": 26.61,
+   "impact": 1.67,
+   "vx": 0.29
+  },
+  "imu_tilt_2deg": {
+   "success": 1.0,
+   "sway": 0.79,
+   "roll": 0.56,
+   "pitch": 0.56,
+   "peak": 1.98,
+   "gyro": 17.96,
+   "impact": 1.59,
+   "vx": 0.32
+  },
+  "weak_joints_0p7": {
+   "success": 1.0,
+   "sway": 0.82,
+   "roll": 0.34,
+   "pitch": 0.75,
+   "peak": 1.67,
+   "gyro": 23.31,
+   "impact": 1.63,
+   "vx": 0.21
+  },
+  "sensor_noise": {
+   "success": 1.0,
+   "sway": 0.96,
+   "roll": 0.6,
+   "pitch": 0.75,
+   "peak": 2.43,
+   "gyro": 29.89,
+   "impact": 1.62,
+   "vx": 0.33
+  },
+  "slippery_0p25": {
+   "success": 1.0,
+   "sway": 3.24,
+   "roll": 2.3,
+   "pitch": 2.27,
+   "peak": 8.06,
+   "gyro": 32.93,
+   "impact": 2.01,
+   "vx": 0.29
+  },
+  "soft_floor": {
+   "success": 0.0
+  },
+  "uneven_1cm": {
+   "success": 0.1,
+   "sway": 3.05,
+   "roll": 1.84,
+   "pitch": 2.43,
+   "peak": 10.46,
+   "gyro": 33.66,
+   "impact": 2.03,
+   "vx": 0.32
+  },
+  "uneven_2cm": {
+   "success": 0.0
+  },
+  "downhill_4deg": {
+   "success": 0.0
+  },
+  "uphill_4deg": {
+   "success": 0.0
+  },
+  "realistic": {
+   "success": 0.7,
+   "sway": 2.21,
+   "roll": 1.38,
+   "pitch": 1.71,
+   "peak": 5.96,
+   "gyro": 39.03,
+   "impact": 1.83,
+   "vx": 0.27
+  }
+ },
+ "finetuned": {
+  "nominal": {
+   "success": 1.0,
+   "sway": 0.56,
+   "roll": 0.47,
+   "pitch": 0.32,
+   "peak": 1.08,
+   "gyro": 11.39,
+   "impact": 1.89,
+   "vx": 0.49
+  },
+  "latency_40ms": {
+   "success": 1.0,
+   "sway": 0.64,
+   "roll": 0.61,
+   "pitch": 0.2,
+   "peak": 1.22,
+   "gyro": 11.07,
+   "impact": 1.76,
+   "vx": 0.48
+  },
+  "latency_60ms": {
+   "success": 1.0,
+   "sway": 0.92,
+   "roll": 0.84,
+   "pitch": 0.38,
+   "peak": 1.59,
+   "gyro": 15.35,
+   "impact": 1.8,
+   "vx": 0.47
+  },
+  "latency_80ms": {
+   "success": 1.0,
+   "sway": 1.22,
+   "roll": 1.01,
+   "pitch": 0.67,
+   "peak": 2.1,
+   "gyro": 20.7,
+   "impact": 1.74,
+   "vx": 0.47
+  },
+  "zero_err_1deg": {
+   "success": 1.0,
+   "sway": 0.57,
+   "roll": 0.48,
+   "pitch": 0.31,
+   "peak": 1.15,
+   "gyro": 11.67,
+   "impact": 1.98,
+   "vx": 0.5
+  },
+  "zero_err_3deg": {
+   "success": 1.0,
+   "sway": 0.67,
+   "roll": 0.55,
+   "pitch": 0.35,
+   "peak": 1.41,
+   "gyro": 13.58,
+   "impact": 2.27,
+   "vx": 0.5
+  },
+  "imu_tilt_2deg": {
+   "success": 1.0,
+   "sway": 0.57,
+   "roll": 0.48,
+   "pitch": 0.31,
+   "peak": 1.1,
+   "gyro": 11.9,
+   "impact": 1.95,
+   "vx": 0.48
+  },
+  "weak_joints_0p7": {
+   "success": 1.0,
+   "sway": 0.82,
+   "roll": 0.65,
+   "pitch": 0.51,
+   "peak": 1.57,
+   "gyro": 17.44,
+   "impact": 1.79,
+   "vx": 0.45
+  },
+  "sensor_noise": {
+   "success": 1.0,
+   "sway": 0.98,
+   "roll": 0.66,
+   "pitch": 0.73,
+   "peak": 2.25,
+   "gyro": 13.24,
+   "impact": 2.07,
+   "vx": 0.49
+  },
+  "slippery_0p25": {
+   "success": 1.0,
+   "sway": 0.54,
+   "roll": 0.44,
+   "pitch": 0.31,
+   "peak": 1.05,
+   "gyro": 11.88,
+   "impact": 1.9,
+   "vx": 0.51
+  },
+  "soft_floor": {
+   "success": 1.0,
+   "sway": 1.04,
+   "roll": 1.0,
+   "pitch": 0.26,
+   "peak": 1.47,
+   "gyro": 16.19,
+   "impact": 1.17,
+   "vx": 0.56
+  },
+  "uneven_1cm": {
+   "success": 1.0,
+   "sway": 0.69,
+   "roll": 0.57,
+   "pitch": 0.39,
+   "peak": 1.74,
+   "gyro": 13.22,
+   "impact": 2.33,
+   "vx": 0.5
+  },
+  "uneven_2cm": {
+   "success": 1.0,
+   "sway": 1.18,
+   "roll": 0.73,
+   "pitch": 0.9,
+   "peak": 4.27,
+   "gyro": 15.56,
+   "impact": 2.43,
+   "vx": 0.5
+  },
+  "downhill_4deg": {
+   "success": 1.0,
+   "sway": 0.46,
+   "roll": 0.33,
+   "pitch": 0.32,
+   "peak": 1.08,
+   "gyro": 10.47,
+   "impact": 1.92,
+   "vx": 0.54
+  },
+  "uphill_4deg": {
+   "success": 1.0,
+   "sway": 0.74,
+   "roll": 0.65,
+   "pitch": 0.34,
+   "peak": 1.7,
+   "gyro": 14.37,
+   "impact": 2.27,
+   "vx": 0.43
+  },
+  "realistic": {
+   "success": 1.0,
+   "sway": 0.8,
+   "roll": 0.52,
+   "pitch": 0.61,
+   "peak": 1.96,
+   "gyro": 14.21,
+   "impact": 2.3,
+   "vx": 0.47
+  }
+ }
+}

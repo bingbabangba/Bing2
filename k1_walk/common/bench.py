@@ -4,11 +4,11 @@ Plant: K1_22dof.xml, 2 ms steps, implicitfast integrator, joint PD with the meth
 gains, the same torque limits for everybody. Each condition is run with several seeds
 (random initial joint offsets, random push time -> random gait phase).
 
-Usage: python common/bench.py --method official|ppo|cpg|zmp [--seeds 10]
+Usage: python common/bench.py --method official|finetuned|ppo|cpg|zmp [--seeds 10]
 """
 from __future__ import annotations
 
-import argparse, json, os, sys
+import argparse, copy, json, os, sys
 import numpy as np
 import mujoco
 
@@ -25,7 +25,7 @@ class Official:
     """Booster's k1_walk.pt through booster_deploy's own observation/action code."""
     dt, kp, kd, cmds = 0.02, KP, KD, True
 
-    def __init__(self):
+    def __init__(self, path=None):
         sys.path.insert(0, os.path.join(EXT, "booster_deploy"))
         import torch
         torch.set_num_threads(1)
@@ -33,7 +33,9 @@ class Official:
         from booster_deploy.utils.registry import get_task
         from booster_deploy.controllers.base_controller import BaseController
         self.torch = torch
-        cfg = get_task("k1_walk")
+        cfg = copy.deepcopy(get_task("k1_walk"))
+        if path:   # network with the same interface (exp5_finetune)
+            cfg.policy.checkpoint_path = os.path.abspath(path)
         cfg.policy.enable_safety_fallback = False
 
         class C(BaseController):
@@ -54,6 +56,12 @@ class Official:
         v = self.c.vel_command
         v.lin_vel_x, v.lin_vel_y, v.ang_vel_yaw = cmd
         return self.c.policy_step().numpy().astype(float)
+
+
+class Finetuned(Official):
+    """Official policy fine-tuned for delay and low sway (Exp5)."""
+    def __init__(self, path=os.path.join(ROOT, "exp5_finetune/runs/main/policy.pt")):
+        super().__init__(path)
 
 
 class PPO:
@@ -225,8 +233,8 @@ def bench(ctl, seeds):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--method", required=True, choices=["official", "ppo", "cpg", "zmp"])
+    ap.add_argument("--method", required=True, choices=["official", "finetuned", "ppo", "cpg", "zmp"])
     ap.add_argument("--seeds", type=int, default=10)
     a = ap.parse_args()
-    R = bench(dict(official=Official, ppo=PPO, cpg=CPG, zmp=ZMP)[a.method](), a.seeds)
+    R = bench(dict(official=Official, finetuned=Finetuned, ppo=PPO, cpg=CPG, zmp=ZMP)[a.method](), a.seeds)
     json.dump(R, open(os.path.join(ROOT, f"results/bench_{a.method}.json"), "w"), indent=1)

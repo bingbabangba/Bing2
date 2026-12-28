@@ -30,6 +30,7 @@ def run(ctl, cmd, T=10):
 if __name__ == "__main__":
     out = {}
     cases = [("official 0.5", B.Official, (.5, 0, 0)), ("official 1.0", B.Official, (1., 0, 0)), ("official 1.4", B.Official, (1.4, 0, 0)),
+             ("finetuned 0.5", B.Finetuned, (.5, 0, 0)), ("finetuned 1.0", B.Finetuned, (1., 0, 0)), ("finetuned 1.4", B.Finetuned, (1.4, 0, 0)),
              ("ppo 0.5", B.PPO, (.5, 0, 0)), ("cpg 0.3", B.CPG, None), ("zmp 0.2", B.ZMP, None)]
     for name, C, cmd in cases:
         t, w = run(C(), cmd); row = {}

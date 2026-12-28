@@ -1,0 +1,664 @@
+{
+ "official": {
+  "0ms 0.3": {
+   "success": 1.0,
+   "sway": 1.01,
+   "roll": 0.71,
+   "pitch": 0.7,
+   "peak": 2.4,
+   "gyro": 15.01,
+   "impact": 2.33,
+   "vx": 0.23
+  },
+  "0ms 0.4": {
+   "success": 1.0,
+   "sway": 0.96,
+   "roll": 0.81,
+   "pitch": 0.51,
+   "peak": 2.29,
+   "gyro": 15.05,
+   "impact": 2.54,
+   "vx": 0.34
+  },
+  "0ms 0.5": {
+   "success": 1.0,
+   "sway": 0.95,
+   "roll": 0.82,
+   "pitch": 0.48,
+   "peak": 2.21,
+   "gyro": 14.3,
+   "impact": 2.51,
+   "vx": 0.45
+  },
+  "0ms 0.6": {
+   "success": 1.0,
+   "sway": 1.01,
+   "roll": 0.83,
+   "pitch": 0.57,
+   "peak": 2.19,
+   "gyro": 14.93,
+   "impact": 2.46,
+   "vx": 0.56
+  },
+  "0ms 0.7": {
+   "success": 1.0,
+   "sway": 1.01,
+   "roll": 0.72,
+   "pitch": 0.71,
+   "peak": 2.22,
+   "gyro": 16.97,
+   "impact": 2.49,
+   "vx": 0.66
+  },
+  "20ms 0.3": {
+   "success": 1.0,
+   "sway": 1.09,
+   "roll": 0.83,
+   "pitch": 0.7,
+   "peak": 2.58,
+   "gyro": 15.98,
+   "impact": 2.08,
+   "vx": 0.23
+  },
+  "20ms 0.4": {
+   "success": 1.0,
+   "sway": 1.18,
+   "roll": 1.0,
+   "pitch": 0.61,
+   "peak": 2.72,
+   "gyro": 16.33,
+   "impact": 2.38,
+   "vx": 0.33
+  },
+  "20ms 0.5": {
+   "success": 1.0,
+   "sway": 1.28,
+   "roll": 1.17,
+   "pitch": 0.51,
+   "peak": 2.8,
+   "gyro": 15.66,
+   "impact": 2.38,
+   "vx": 0.44
+  },
+  "20ms 0.6": {
+   "success": 1.0,
+   "sway": 1.27,
+   "roll": 1.15,
+   "pitch": 0.54,
+   "peak": 2.75,
+   "gyro": 15.67,
+   "impact": 2.43,
+   "vx": 0.54
+  },
+  "20ms 0.7": {
+   "success": 1.0,
+   "sway": 1.26,
+   "roll": 1.08,
+   "pitch": 0.64,
+   "peak": 2.7,
+   "gyro": 16.43,
+   "impact": 2.47,
+   "vx": 0.63
+  },
+  "40ms 0.3": {
+   "success": 1.0,
+   "sway": 1.19,
+   "roll": 0.92,
+   "pitch": 0.74,
+   "peak": 2.75,
+   "gyro": 17.36,
+   "impact": 1.95,
+   "vx": 0.22
+  },
+  "40ms 0.4": {
+   "success": 1.0,
+   "sway": 1.61,
+   "roll": 1.09,
+   "pitch": 1.06,
+   "peak": 3.85,
+   "gyro": 17.55,
+   "impact": 1.97,
+   "vx": 0.33
+  },
+  "40ms 0.5": {
+   "success": 1.0,
+   "sway": 1.88,
+   "roll": 1.37,
+   "pitch": 1.06,
+   "peak": 4.04,
+   "gyro": 16.79,
+   "impact": 2.17,
+   "vx": 0.43
+  },
+  "40ms 0.6": {
+   "success": 1.0,
+   "sway": 1.6,
+   "roll": 1.4,
+   "pitch": 0.75,
+   "peak": 3.44,
+   "gyro": 19.06,
+   "impact": 2.32,
+   "vx": 0.52
+  },
+  "40ms 0.7": {
+   "success": 1.0,
+   "sway": 1.64,
+   "roll": 1.44,
+   "pitch": 0.75,
+   "peak": 3.16,
+   "gyro": 19.46,
+   "impact": 2.39,
+   "vx": 0.6
+  },
+  "60ms 0.3": {
+   "success": 1.0,
+   "sway": 2.95,
+   "roll": 1.06,
+   "pitch": 2.74,
+   "peak": 7.5,
+   "gyro": 22.71,
+   "impact": 1.5,
+   "vx": 0.22
+  },
+  "60ms 0.4": {
+   "success": 1.0,
+   "sway": 2.64,
+   "roll": 1.27,
+   "pitch": 2.28,
+   "peak": 6.45,
+   "gyro": 24.49,
+   "impact": 1.57,
+   "vx": 0.32
+  },
+  "60ms 0.5": {
+   "success": 1.0,
+   "sway": 3.34,
+   "roll": 1.41,
+   "pitch": 2.99,
+   "peak": 8.18,
+   "gyro": 25.01,
+   "impact": 1.85,
+   "vx": 0.41
+  },
+  "60ms 0.6": {
+   "success": 1.0,
+   "sway": 2.69,
+   "roll": 1.82,
+   "pitch": 1.89,
+   "peak": 6.16,
+   "gyro": 28.82,
+   "impact": 2.13,
+   "vx": 0.5
+  },
+  "60ms 0.7": {
+   "success": 1.0,
+   "sway": 2.52,
+   "roll": 1.92,
+   "pitch": 1.62,
+   "peak": 5.77,
+   "gyro": 29.61,
+   "impact": 2.21,
+   "vx": 0.59
+  },
+  "80ms 0.3": {
+   "success": 1.0,
+   "sway": 3.79,
+   "roll": 1.8,
+   "pitch": 3.33,
+   "peak": 10.25,
+   "gyro": 41.61,
+   "impact": 2.03,
+   "vx": 0.31
+  },
+  "80ms 0.4": {
+   "success": 0.9,
+   "sway": 4.84,
+   "roll": 2.41,
+   "pitch": 4.16,
+   "peak": 12.86,
+   "gyro": 45.2,
+   "impact": 2.18,
+   "vx": 0.41
+  },
+  "80ms 0.5": {
+   "success": 1.0,
+   "sway": 5.39,
+   "roll": 2.93,
+   "pitch": 4.52,
+   "peak": 13.55,
+   "gyro": 48.63,
+   "impact": 2.34,
+   "vx": 0.5
+  },
+  "80ms 0.6": {
+   "success": 0.7,
+   "sway": 5.9,
+   "roll": 2.98,
+   "pitch": 5.09,
+   "peak": 14.68,
+   "gyro": 51.1,
+   "impact": 2.49,
+   "vx": 0.57
+  },
+  "80ms 0.7": {
+   "success": 0.5,
+   "sway": 7.36,
+   "roll": 4.85,
+   "pitch": 5.51,
+   "peak": 22.28,
+   "gyro": 57.88,
+   "impact": 2.64,
+   "vx": 0.58
+  },
+  "100ms 0.3": {
+   "success": 0.4,
+   "sway": 7.37,
+   "roll": 3.94,
+   "pitch": 6.2,
+   "peak": 20.17,
+   "gyro": 65.46,
+   "impact": 2.82,
+   "vx": 0.41
+  },
+  "100ms 0.4": {
+   "success": 0.4,
+   "sway": 7.3,
+   "roll": 4.26,
+   "pitch": 5.91,
+   "peak": 17.12,
+   "gyro": 63.35,
+   "impact": 2.83,
+   "vx": 0.42
+  },
+  "100ms 0.5": {
+   "success": 0.1,
+   "sway": 9.33,
+   "roll": 5.19,
+   "pitch": 7.75,
+   "peak": 19.67,
+   "gyro": 74.51,
+   "impact": 3.11,
+   "vx": 0.59
+  },
+  "100ms 0.6": {
+   "success": 0.0
+  },
+  "100ms 0.7": {
+   "success": 0.0
+  },
+  "at_0.4mps 0ms": {
+   "min_success": 1.0,
+   "sway": 0.95,
+   "peak": 2.25,
+   "gyro": 14.64
+  },
+  "at_0.4mps 20ms": {
+   "min_success": 1.0,
+   "sway": 1.24,
+   "peak": 2.77,
+   "gyro": 15.9
+  },
+  "at_0.4mps 40ms": {
+   "min_success": 1.0,
+   "sway": 1.8,
+   "peak": 3.98,
+   "gyro": 17.02
+  },
+  "at_0.4mps 60ms": {
+   "min_success": 1.0,
+   "sway": 3.26,
+   "peak": 7.99,
+   "gyro": 24.95
+  },
+  "at_0.4mps 80ms": {
+   "min_success": 0.5,
+   "sway": 4.55,
+   "peak": 11.81,
+   "gyro": 44.94
+  },
+  "at_0.4mps 100ms": {
+   "min_success": 0.0,
+   "sway": null,
+   "peak": null,
+   "gyro": null
+  }
+ },
+ "finetuned": {
+  "0ms 0.3": {
+   "success": 1.0,
+   "sway": 0.96,
+   "roll": 0.47,
+   "pitch": 0.83,
+   "peak": 2.63,
+   "gyro": 16.7,
+   "impact": 2.44,
+   "vx": 0.31
+  },
+  "0ms 0.4": {
+   "success": 1.0,
+   "sway": 0.98,
+   "roll": 0.45,
+   "pitch": 0.87,
+   "peak": 2.47,
+   "gyro": 16.69,
+   "impact": 2.51,
+   "vx": 0.4
+  },
+  "0ms 0.5": {
+   "success": 1.0,
+   "sway": 1.01,
+   "roll": 0.46,
+   "pitch": 0.9,
+   "peak": 2.69,
+   "gyro": 16.41,
+   "impact": 2.57,
+   "vx": 0.49
+  },
+  "0ms 0.6": {
+   "success": 1.0,
+   "sway": 0.99,
+   "roll": 0.47,
+   "pitch": 0.86,
+   "peak": 2.56,
+   "gyro": 16.05,
+   "impact": 2.66,
+   "vx": 0.58
+  },
+  "0ms 0.7": {
+   "success": 1.0,
+   "sway": 0.98,
+   "roll": 0.47,
+   "pitch": 0.85,
+   "peak": 2.77,
+   "gyro": 16.04,
+   "impact": 2.59,
+   "vx": 0.68
+  },
+  "20ms 0.3": {
+   "success": 1.0,
+   "sway": 0.86,
+   "roll": 0.52,
+   "pitch": 0.68,
+   "peak": 2.46,
+   "gyro": 15.21,
+   "impact": 2.32,
+   "vx": 0.32
+  },
+  "20ms 0.4": {
+   "success": 1.0,
+   "sway": 0.86,
+   "roll": 0.48,
+   "pitch": 0.71,
+   "peak": 2.53,
+   "gyro": 15.08,
+   "impact": 2.38,
+   "vx": 0.4
+  },
+  "20ms 0.5": {
+   "success": 1.0,
+   "sway": 0.89,
+   "roll": 0.48,
+   "pitch": 0.75,
+   "peak": 2.5,
+   "gyro": 14.88,
+   "impact": 2.46,
+   "vx": 0.49
+  },
+  "20ms 0.6": {
+   "success": 1.0,
+   "sway": 0.81,
+   "roll": 0.47,
+   "pitch": 0.66,
+   "peak": 2.19,
+   "gyro": 14.21,
+   "impact": 2.5,
+   "vx": 0.58
+  },
+  "20ms 0.7": {
+   "success": 1.0,
+   "sway": 0.85,
+   "roll": 0.49,
+   "pitch": 0.68,
+   "peak": 2.3,
+   "gyro": 14.09,
+   "impact": 2.47,
+   "vx": 0.66
+  },
+  "40ms 0.3": {
+   "success": 1.0,
+   "sway": 0.81,
+   "roll": 0.55,
+   "pitch": 0.59,
+   "peak": 2.07,
+   "gyro": 14.53,
+   "impact": 2.14,
+   "vx": 0.32
+  },
+  "40ms 0.4": {
+   "success": 1.0,
+   "sway": 0.8,
+   "roll": 0.55,
+   "pitch": 0.58,
+   "peak": 1.8,
+   "gyro": 14.15,
+   "impact": 2.25,
+   "vx": 0.4
+  },
+  "40ms 0.5": {
+   "success": 1.0,
+   "sway": 0.84,
+   "roll": 0.58,
+   "pitch": 0.61,
+   "peak": 2.1,
+   "gyro": 14.11,
+   "impact": 2.3,
+   "vx": 0.48
+  },
+  "40ms 0.6": {
+   "success": 1.0,
+   "sway": 0.84,
+   "roll": 0.58,
+   "pitch": 0.6,
+   "peak": 2.01,
+   "gyro": 14.03,
+   "impact": 2.38,
+   "vx": 0.56
+  },
+  "40ms 0.7": {
+   "success": 1.0,
+   "sway": 0.86,
+   "roll": 0.61,
+   "pitch": 0.6,
+   "peak": 2.03,
+   "gyro": 14.04,
+   "impact": 2.35,
+   "vx": 0.64
+  },
+  "60ms 0.3": {
+   "success": 1.0,
+   "sway": 0.9,
+   "roll": 0.65,
+   "pitch": 0.61,
+   "peak": 2.29,
+   "gyro": 14.76,
+   "impact": 2.03,
+   "vx": 0.31
+  },
+  "60ms 0.4": {
+   "success": 1.0,
+   "sway": 0.93,
+   "roll": 0.67,
+   "pitch": 0.64,
+   "peak": 2.2,
+   "gyro": 15.39,
+   "impact": 2.09,
+   "vx": 0.4
+  },
+  "60ms 0.5": {
+   "success": 1.0,
+   "sway": 0.99,
+   "roll": 0.72,
+   "pitch": 0.68,
+   "peak": 2.2,
+   "gyro": 16.28,
+   "impact": 2.15,
+   "vx": 0.48
+  },
+  "60ms 0.6": {
+   "success": 1.0,
+   "sway": 1.02,
+   "roll": 0.74,
+   "pitch": 0.7,
+   "peak": 2.33,
+   "gyro": 16.57,
+   "impact": 2.23,
+   "vx": 0.56
+  },
+  "60ms 0.7": {
+   "success": 1.0,
+   "sway": 1.09,
+   "roll": 0.76,
+   "pitch": 0.77,
+   "peak": 2.45,
+   "gyro": 17.73,
+   "impact": 2.21,
+   "vx": 0.64
+  },
+  "80ms 0.3": {
+   "success": 1.0,
+   "sway": 1.02,
+   "roll": 0.76,
+   "pitch": 0.68,
+   "peak": 2.37,
+   "gyro": 15.54,
+   "impact": 1.87,
+   "vx": 0.31
+  },
+  "80ms 0.4": {
+   "success": 1.0,
+   "sway": 1.09,
+   "roll": 0.79,
+   "pitch": 0.75,
+   "peak": 2.46,
+   "gyro": 16.52,
+   "impact": 1.93,
+   "vx": 0.39
+  },
+  "80ms 0.5": {
+   "success": 1.0,
+   "sway": 1.18,
+   "roll": 0.82,
+   "pitch": 0.84,
+   "peak": 2.74,
+   "gyro": 17.99,
+   "impact": 2.04,
+   "vx": 0.48
+  },
+  "80ms 0.6": {
+   "success": 1.0,
+   "sway": 1.32,
+   "roll": 0.87,
+   "pitch": 0.98,
+   "peak": 2.87,
+   "gyro": 20.01,
+   "impact": 2.04,
+   "vx": 0.56
+  },
+  "80ms 0.7": {
+   "success": 1.0,
+   "sway": 1.39,
+   "roll": 0.89,
+   "pitch": 1.06,
+   "peak": 3.21,
+   "gyro": 21.38,
+   "impact": 2.03,
+   "vx": 0.64
+  },
+  "100ms 0.3": {
+   "success": 1.0,
+   "sway": 1.35,
+   "roll": 0.94,
+   "pitch": 0.96,
+   "peak": 3.11,
+   "gyro": 19.18,
+   "impact": 1.81,
+   "vx": 0.31
+  },
+  "100ms 0.4": {
+   "success": 1.0,
+   "sway": 1.51,
+   "roll": 1.03,
+   "pitch": 1.09,
+   "peak": 3.38,
+   "gyro": 20.51,
+   "impact": 1.85,
+   "vx": 0.4
+  },
+  "100ms 0.5": {
+   "success": 1.0,
+   "sway": 1.84,
+   "roll": 1.09,
+   "pitch": 1.46,
+   "peak": 4.33,
+   "gyro": 25.35,
+   "impact": 1.9,
+   "vx": 0.51
+  },
+  "100ms 0.6": {
+   "success": 1.0,
+   "sway": 2.22,
+   "roll": 1.3,
+   "pitch": 1.8,
+   "peak": 5.63,
+   "gyro": 29.06,
+   "impact": 1.97,
+   "vx": 0.61
+  },
+  "100ms 0.7": {
+   "success": 1.0,
+   "sway": 2.59,
+   "roll": 1.36,
+   "pitch": 2.2,
+   "peak": 7.02,
+   "gyro": 33.63,
+   "impact": 2.06,
+   "vx": 0.71
+  },
+  "at_0.4mps 0ms": {
+   "min_success": 1.0,
+   "sway": 0.98,
+   "peak": 2.47,
+   "gyro": 16.69
+  },
+  "at_0.4mps 20ms": {
+   "min_success": 1.0,
+   "sway": 0.86,
+   "peak": 2.53,
+   "gyro": 15.08
+  },
+  "at_0.4mps 40ms": {
+   "min_success": 1.0,
+   "sway": 0.8,
+   "peak": 1.8,
+   "gyro": 14.15
+  },
+  "at_0.4mps 60ms": {
+   "min_success": 1.0,
+   "sway": 0.93,
+   "peak": 2.2,
+   "gyro": 15.39
+  },
+  "at_0.4mps 80ms": {
+   "min_success": 1.0,
+   "sway": 1.1,
+   "peak": 2.49,
+   "gyro": 16.68
+  },
+  "at_0.4mps 100ms": {
+   "min_success": 1.0,
+   "sway": 1.51,
+   "peak": 3.38,
+   "gyro": 20.51
+  }
+ }
+}

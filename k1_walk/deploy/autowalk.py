@@ -120,7 +120,7 @@ class ScriptedRemote:
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--task", default="k1_walk", help="k1_walk (Booster's policy) or k1_ppo_cpu (ours)")
+    ap.add_argument("--task", default="k1_walk", help="k1_walk (Booster), k1_walk_ft (fine-tuned, Exp5) or k1_ppo_cpu (Exp4)")
     ap.add_argument("--booster-deploy", default=os.environ.get("BOOSTER_DEPLOY", "."))
     ap.add_argument("--custom-delay", type=float, default=5.0)
     ap.add_argument("--rl-delay", type=float, default=3.0)

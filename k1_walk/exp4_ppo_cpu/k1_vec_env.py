@@ -27,7 +27,7 @@ POLICY_DT = PHYS_DT * DECIM
 
 
 def build_model(kp_scale=1.0, kd_scale=1.0, friction=1.0, trunk_mass_add=0.0, com_shift=(0, 0, 0),
-                kp=KP, kd=KD):
+                kp=KP, kd=KD, tiles=0.0):
     spec = mujoco.MjSpec.from_file(MJCF)
     spec.option.timestep = PHYS_DT
     # implicitfast is REQUIRED: with Euler the light arm joints chatter at the substep
@@ -59,6 +59,12 @@ def build_model(kp_scale=1.0, kd_scale=1.0, friction=1.0, trunk_mass_add=0.0, co
                         objtype=mujoco.mjtObj.mjOBJ_SITE, objname=f"{side}_sole")
         spec.add_sensor(name=f"{side}_vel", type=mujoco.mjtSensor.mjSENS_FRAMELINVEL,
                         objtype=mujoco.mjtObj.mjOBJ_SITE, objname=f"{side}_sole")
+    if tiles > 0:   # uneven floor: 0.25 m tiles with random heights in [0, tiles]
+        r = np.random.default_rng(0)
+        for x in np.arange(-2.0, 8.0, 0.25):
+            for y in np.arange(-2.5, 2.5, 0.25):
+                h = r.uniform(0.0005, tiles)
+                spec.worldbody.add_geom(type=mujoco.mjtGeom.mjGEOM_BOX, pos=[x, y, h / 2], size=[0.125, 0.125, h / 2])
     m = spec.compile()
     m.geom_friction[:, 0] = friction
     tid = m.body("trunk").id

@@ -113,6 +113,120 @@
    "over_envelope_pct": 0.0
   }
  },
+ "finetuned 0.5": {
+  "hip_pitch": {
+   "peak_Nm": 13.9,
+   "rms_Nm": 5.1,
+   "peak_rad_s": 4.0,
+   "over_envelope_pct": 0.0
+  },
+  "hip_roll": {
+   "peak_Nm": 14.2,
+   "rms_Nm": 6.6,
+   "peak_rad_s": 1.2,
+   "over_envelope_pct": 0.0
+  },
+  "hip_yaw": {
+   "peak_Nm": 6.2,
+   "rms_Nm": 2.2,
+   "peak_rad_s": 2.2,
+   "over_envelope_pct": 0.0
+  },
+  "knee_pitch": {
+   "peak_Nm": 24.8,
+   "rms_Nm": 9.6,
+   "peak_rad_s": 7.7,
+   "over_envelope_pct": 0.0
+  },
+  "ankle_pitch": {
+   "peak_Nm": 24.0,
+   "rms_Nm": 9.0,
+   "peak_rad_s": 6.1,
+   "over_envelope_pct": 0.0
+  },
+  "ankle_roll": {
+   "peak_Nm": 7.6,
+   "rms_Nm": 3.0,
+   "peak_rad_s": 3.6,
+   "over_envelope_pct": 0.0
+  }
+ },
+ "finetuned 1.0": {
+  "hip_pitch": {
+   "peak_Nm": 22.4,
+   "rms_Nm": 10.2,
+   "peak_rad_s": 5.5,
+   "over_envelope_pct": 0.0
+  },
+  "hip_roll": {
+   "peak_Nm": 14.2,
+   "rms_Nm": 6.9,
+   "peak_rad_s": 2.1,
+   "over_envelope_pct": 0.0
+  },
+  "hip_yaw": {
+   "peak_Nm": 9.0,
+   "rms_Nm": 2.9,
+   "peak_rad_s": 2.4,
+   "over_envelope_pct": 0.0
+  },
+  "knee_pitch": {
+   "peak_Nm": 30.3,
+   "rms_Nm": 13.0,
+   "peak_rad_s": 10.0,
+   "over_envelope_pct": 0.0
+  },
+  "ankle_pitch": {
+   "peak_Nm": 24.0,
+   "rms_Nm": 11.7,
+   "peak_rad_s": 7.0,
+   "over_envelope_pct": 0.0
+  },
+  "ankle_roll": {
+   "peak_Nm": 7.8,
+   "rms_Nm": 3.1,
+   "peak_rad_s": 3.9,
+   "over_envelope_pct": 0.0
+  }
+ },
+ "finetuned 1.4": {
+  "hip_pitch": {
+   "peak_Nm": 30.0,
+   "rms_Nm": 15.6,
+   "peak_rad_s": 6.8,
+   "over_envelope_pct": 0.0
+  },
+  "hip_roll": {
+   "peak_Nm": 15.4,
+   "rms_Nm": 8.0,
+   "peak_rad_s": 2.3,
+   "over_envelope_pct": 0.0
+  },
+  "hip_yaw": {
+   "peak_Nm": 9.2,
+   "rms_Nm": 3.0,
+   "peak_rad_s": 2.8,
+   "over_envelope_pct": 0.0
+  },
+  "knee_pitch": {
+   "peak_Nm": 34.6,
+   "rms_Nm": 14.3,
+   "peak_rad_s": 10.0,
+   "over_envelope_pct": 0.0
+  },
+  "ankle_pitch": {
+   "peak_Nm": 24.0,
+   "rms_Nm": 14.3,
+   "peak_rad_s": 8.6,
+   "over_envelope_pct": 0.0
+  },
+  "ankle_roll": {
+   "peak_Nm": 9.2,
+   "rms_Nm": 3.4,
+   "peak_rad_s": 4.2,
+   "over_envelope_pct": 0.0
+  }
+ },
  "ppo 0.5": {
   "hip_pitch": {
    "peak_Nm": 11.1,
