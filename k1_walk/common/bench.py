@@ -64,15 +64,19 @@ class PPO:
         import torch
         torch.set_num_threads(1)
         self.torch, self.pol = torch, torch.jit.load(path)
+        self.n_hist = (self.pol.state_dict()["actor.0.weight"].shape[1] - 47) // 12
 
     def reset(self):
         self.a, self.ph = np.zeros(12), 0.0
+        self.old = np.zeros((self.n_hist, 12))   # older actions, newest first
 
     def act(self, s, cmd):
         p = 2 * np.pi * self.ph
         o = np.concatenate([s["w"] * .25, projected_gravity(s["quat"]), np.array(cmd) * [2, 2, .25],
                             s["q"][10:] - DEFAULT_POS[10:], s["dq"][10:] * .05, self.a,
-                            [np.sin(p), np.cos(p)]]).astype(np.float32)
+                            [np.sin(p), np.cos(p)], self.old.ravel()]).astype(np.float32)
+        if self.n_hist:
+            self.old = np.concatenate([self.a[None], self.old[:-1]])
         with self.torch.no_grad():
             self.a = np.clip(self.pol(self.torch.from_numpy(o)[None])[0].numpy().astype(float), -10, 10)
         self.ph = (self.ph + self.dt / 0.6) % 1.0

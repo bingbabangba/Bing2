@@ -80,7 +80,7 @@ def quat_rotate_inv(q, v):
 
 class K1VecEnv:
     def __init__(self, num_envs=256, nthread=4, seed=0, randomize=True, n_models=16,
-                 cmd_ranges=None, episode_s=20.0, push=True, max_delay_ms=60.0):
+                 cmd_ranges=None, episode_s=20.0, push=True, max_delay_ms=60.0, act_hist=0):
         self.N = num_envs
         self.rng = np.random.default_rng(seed)
         self.randomize = randomize
@@ -88,7 +88,8 @@ class K1VecEnv:
         # latency in physics substeps; the pending commands live in act_hist (newest first)
         self.max_lag = int(round(max_delay_ms / 1000 / PHYS_DT)) if randomize else 0
         self.lag_cap = self.max_lag  # train_ppo.py may ramp this up (curriculum)
-        self.H = -(-self.max_lag // DECIM) + 1
+        self.n_hist = act_hist  # older actions given to the policy (besides the last one)
+        self.H = max(-(-self.max_lag // DECIM), act_hist) + 1
         self.cmd_ranges = cmd_ranges or dict(vx=(-0.4, 1.0), vy=(-0.3, 0.3), wz=(-1.0, 1.0))
         self.max_steps = int(episode_s / POLICY_DT)
         # a pool of randomized models; envs are assigned to models
@@ -140,7 +141,7 @@ class K1VecEnv:
         self.push_timer = self.rng.integers(150, 400, self.N)
         self.air_time = np.zeros((self.N, 2))
         self.last_contact = np.zeros((self.N, 2), dtype=bool)
-        self.obs_dim = 3 + 3 + 3 + NA * 3 + 2
+        self.obs_dim = 3 + 3 + 3 + NA * 3 + 2 + NA * act_hist
         self.reset_idx(np.arange(self.N))
         self.ep_rew_terms = {}
 
@@ -201,6 +202,8 @@ class K1VecEnv:
             noise = np.concatenate([np.full(3, 0.05), np.full(3, 0.05), np.zeros(3),
                                     np.full(NA, 0.01), np.full(NA, 0.075), np.zeros(NA), np.zeros(2)])
             obs = obs + self.rng.uniform(-1, 1, obs.shape) * noise
+        # older actions, newest first: lets the policy infer the latency and what is still in flight
+        obs = np.concatenate([obs, self.act_hist[:, 1:1 + self.n_hist].reshape(self.N, -1)], 1)
         return obs.astype(np.float32)
 
     def step(self, actions):

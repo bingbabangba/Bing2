@@ -18,7 +18,6 @@ import torch.nn as nn
 
 from k1_vec_env import K1VecEnv, NA
 
-COLLECT_THREADS, UPDATE_THREADS = 2, 4
 
 
 class RunningNorm(nn.Module):
@@ -82,6 +81,20 @@ def load_exported(ac, path, std):
         assert torch.allclose(DeployPolicy(ac)(x), pol(x), atol=1e-4), "exported policy not reproduced"
 
 
+def load_checkpoint(ac, path):
+    """Load model_*.pt. If this policy also sees older actions, the new inputs start with zero
+    weight, so the behaviour is unchanged at first."""
+    sd = torch.load(path, weights_only=True)["ac"]
+    extra = ac.norm.mean.numel() - sd["norm.mean"].numel()
+    if extra:
+        rep = extra // NA
+        for k in ("norm.mean", "norm.var"):   # last-action slots are 33:45
+            sd[k] = torch.cat([sd[k], sd[k][33:33 + NA].repeat(rep)])
+        for k in ("actor.0.weight", "critic.0.weight"):
+            sd[k] = torch.cat([sd[k], torch.zeros(sd[k].shape[0], extra)], 1)
+    ac.load_state_dict(sd)
+
+
 class DeployPolicy(nn.Module):
     """obs -> action, with normalization baked in (for TorchScript export)."""
 
@@ -99,11 +112,12 @@ def train(args):
     run_dir = os.path.join(os.path.dirname(__file__), "runs", args.run)
     os.makedirs(run_dir, exist_ok=True)
     torch.manual_seed(args.seed)
-    env = K1VecEnv(num_envs=args.envs, nthread=args.threads, seed=args.seed, max_delay_ms=args.max_delay)
+    env = K1VecEnv(num_envs=args.envs, nthread=args.threads, seed=args.seed, max_delay_ms=args.max_delay,
+                   act_hist=args.act_hist)
     lag0 = min(4, env.max_lag)  # the ramp starts at 20 ms, what the first policy was trained on
     ac = ActorCritic(env.obs_dim, NA)
     if args.resume:
-        ac.load_state_dict(torch.load(args.resume, weights_only=True)["ac"])
+        load_checkpoint(ac, args.resume)
         with torch.no_grad():
             ac.log_std.clamp_(max=float(np.log(args.resume_std)))
     if args.warm:
@@ -134,7 +148,7 @@ def train(args):
         b_done = torch.zeros(T, N)
         terms_acc = {}
         t0 = time.time()
-        torch.set_num_threads(COLLECT_THREADS)  # the simulation threads need the cores here
+        torch.set_num_threads(max(1, args.torch_threads // 2))  # the simulation threads need the cores here
         with torch.no_grad():
             for t in range(T):
                 ac.norm.update(obs)
@@ -172,7 +186,7 @@ def train(args):
             ret = adv + b_val[:T]
         t_collect = time.time() - t0
         # ---- update
-        torch.set_num_threads(UPDATE_THREADS)
+        torch.set_num_threads(args.torch_threads)
         fo = b_obs.reshape(-1, env.obs_dim)
         fa = b_act.reshape(-1, NA)
         flp = b_logp.reshape(-1)
@@ -264,6 +278,7 @@ if __name__ == "__main__":
     ap.add_argument("--minutes", type=float, default=60)
     ap.add_argument("--envs", type=int, default=1024)
     ap.add_argument("--threads", type=int, default=4)
+    ap.add_argument("--torch-threads", type=int, default=4)
     ap.add_argument("--horizon", type=int, default=24)
     ap.add_argument("--epochs", type=int, default=5)
     ap.add_argument("--minibatches", type=int, default=4)
@@ -275,6 +290,7 @@ if __name__ == "__main__":
     ap.add_argument("--warm", default=None, help="exported policy.pt to start the actor from")
     ap.add_argument("--critic-warmup", type=int, default=0, help="iterations that train only the critic")
     ap.add_argument("--max-delay", type=float, default=60, help="action latency range 0..X ms")
+    ap.add_argument("--act-hist", type=int, default=0, help="number of older actions in the observation")
     ap.add_argument("--ramp", type=int, default=0, help="iterations to ramp the latency range from 20 ms to X")
     ap.add_argument("--run", default="k1_ppo")
     train(ap.parse_args())
