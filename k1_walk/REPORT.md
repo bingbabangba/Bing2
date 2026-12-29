@@ -190,8 +190,22 @@
 - PREPARE는 펌웨어의 서기 자세입니다. 보행 프로그램은 아니지만, 이것도 쓰지 않으려면 `--no-prepare`를 주세요.
 - 비상 정지 수단은 따로 준비하세요. `Ctrl+C`는 우리 프로그램이 살아 있을 때만 동작합니다.
 
-1. 로봇에 `booster_deploy`를 설치합니다. Booster 문서 기준으로 펌웨어 v1.7.2 이상이 필요합니다.
-2. `autowalk.py`를 `booster_deploy` 폴더에 복사하고, SSH로 접속해 `tmux` 안에서 실행합니다.
+1. Thor나 PC를 로봇에 유선으로 연결합니다. 이 컴퓨터의 유선 주소는 `192.168.10.10/24`, K1은 `192.168.10.102`입니다(제조사 매뉴얼, 검색 요약으로 확인).
+2. `k1_walk` 폴더에서 복사·설치·점검을 한 번에 실행합니다. **상태만 읽고 로봇은 움직이지 않습니다.** 설치할 때는 로봇이 인터넷에 연결돼 있어야 합니다.
+
+```bash
+./deploy/robot_setup.sh all
+```
+
+점검 항목은 펌웨어 버전(v1.7.2 이상), 현재 모드, 상태 수신 속도, 관절 각도, IMU 방향, 모터 온도와 통신, 다른 제어 프로그램 여부, 정책 계산 시간입니다. 실패 항목이 있으면 다음으로 가지 마세요. 배터리는 앱에서 확인합니다.
+
+3. 하네스에 매달고 관절 힘이 빠진 상태에서, 관절을 손으로 하나씩 움직여 순서와 부호를 확인합니다.
+
+```bash
+./deploy/robot_setup.sh watch
+```
+
+4. 여기부터 로봇이 움직입니다. SSH로 접속해 `tmux` 안에서 `k1_walk_deploy` 폴더로 가서 환경을 불러옵니다.
 
 ```bash
 source .venv/bin/activate && source /opt/booster/BoosterRos2Interface/install/setup.bash
@@ -212,7 +226,8 @@ python autowalk.py --task k1_walk --exit prepare --i-have-a-harness --schedule "
 속도 단위는 m/s, rad/s입니다. 정책 한계(전진 1.6, 후진 0.3, 옆 0.3 m/s, 회전 1.8 rad/s)를 넘으면 실행을 거부합니다.
 
 **검증한 것:** 실제 `booster_deploy` 코드와 `autowalk.py`를 그대로 두고 ROS 2와 펌웨어만 흉내 낸 `deploy/fake_robot.py`로 전 과정을 실시간 시험했습니다.
-**검증하지 못한 것:** 실제 펌웨어의 RPC 응답, 모드 전환 시 충격, 부팅 직후 상태, 실제 통신 지연, 실물 보행.
+`robot_setup.sh`와 `check_robot.py`는 시험용 SSH 서버와 가짜 ROS 2로 시험했습니다.
+**검증하지 못한 것:** 실제 K1에서의 설치와 점검, 실제 펌웨어의 RPC 응답, 모드 전환 시 충격, 부팅 직후 상태, 실제 통신 지연, 실물 보행.
 
 ## 작업 중 발견해 고친 문제
 
@@ -261,7 +276,13 @@ python common/basic_motions.py
 python common/motion_bench.py
 ```
 
-추가 학습 정책이나 자체 PPO 정책을 로봇 또는 가짜 로봇에서 쓰려면 `deploy/k1_walk_ft_task.py`, `deploy/k1_ppo_cpu_task.py` 맨 위의 설치 방법을 따르세요.
+점검 프로그램은 로봇 없이 시험할 수 있습니다.
+
+```bash
+python deploy/test_check_robot.py
+```
+
+`robot_setup.sh`는 `k1_walk`와 `k1_walk_ft`를 자동으로 넣습니다. 가짜 로봇이나 자체 PPO 정책을 쓰려면 `deploy/k1_walk_ft_task.py`, `deploy/k1_ppo_cpu_task.py` 맨 위의 설치 방법을 따르세요.
 
 ## 출처
 
